@@ -110,7 +110,7 @@ export default function AdminOrders() {
         </div>
 
         {selected && (
-          <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/60 p-4">
+          <div className="fixed inset-0 z-[120] grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm">
             <div className="glass-panel w-full max-w-2xl rounded-[1.8rem] p-4 sm:p-6">
               <h2 className="text-2xl font-black">Order details</h2>
               <p className="mt-1 text-sm text-slate-500">#{selected._id}</p>

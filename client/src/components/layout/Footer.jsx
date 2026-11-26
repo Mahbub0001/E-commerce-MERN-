@@ -110,7 +110,7 @@ export default function Footer() {
 
       <div className="container-pad mt-10 flex flex-col items-center justify-between gap-2 border-t pt-6 text-xs text-slate-500 sm:flex-row">
         <p>© {new Date().getFullYear()} NovaMart. Crafted by Mahbub Ul Alam Bhuiyan.</p>
-        <p>Free delivery on orders over $250 · 30-day returns</p>
+        <p>Free delivery on orders over ৳250 — 30-day returns</p>
       </div>
     </footer>
   );

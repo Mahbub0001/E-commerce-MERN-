@@ -18,8 +18,8 @@ import {
   Utensils,
   Watch,
 } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import Button from "../components/common/Button";
 import PageTransition from "../components/common/PageTransition";
 import SectionHeader from "../components/common/SectionHeader";
@@ -44,7 +44,7 @@ const categories = [
 const reasons = [
   {
     title: "Express Dispatch",
-    text: "Complimentary delivery on orders over $250 with live shipment tracking.",
+    text: "Complimentary delivery on orders over ৳250 with live shipment tracking.",
     icon: Truck,
   },
   {
@@ -67,6 +67,16 @@ const reasons = [
 export default function Home() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash === "#deals") {
+      const target = document.getElementById("deals");
+      if (target) {
+        requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth" }));
+      }
+    }
+  }, [hash]);
 
   const spotlight = sampleProducts[0];
 
@@ -103,20 +113,17 @@ export default function Home() {
             className="absolute inset-0 flex flex-col justify-center"
           >
             <div className="container-pad">
-              <p className="mb-4 text-xs font-medium tracking-[0.18em] text-white/50 uppercase">
-                NovaMart — 2026 Collection
-              </p>
               <h1 className="max-w-[14ch] font-display text-5xl font-bold leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">
                 Objects worth owning.
               </h1>
-              <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65 sm:text-base">
-                Precision audio, workspace tools, kitchen craft, and everyday carry — curated for quality, not volume.
+              <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/75 sm:text-base">
+                Precision audio, workspace tools, kitchen craft, and everyday carry curated for quality, not volume.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button as={Link} to="/products" className="min-h-12 px-7 bg-white text-[#06060A] hover:bg-white/90 shadow-none border-0">
+                <Button as={Link} to="/products" className="min-h-12 border-0 bg-white px-7 text-[#06060A] shadow-none hover:bg-white/90">
                   Browse catalog <ArrowRight size={16} />
                 </Button>
-                <Button as="a" href="#deals" variant="secondary" className="min-h-12 px-7 border-white/25 text-white hover:bg-white/10 bg-transparent">
+                <Button as="a" href="#deals" variant="secondary" className="min-h-12 border-white/25 bg-transparent px-7 text-white hover:bg-white/10">
                   Flash deals
                 </Button>
               </div>
@@ -126,15 +133,15 @@ export default function Home() {
 
         {/* Stats strip — below image, anchored to canvas color */}
         <div className="container-pad">
-          <div className="relative -mt-px grid grid-cols-3 divide-x border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:w-fit sm:rounded-b-2xl sm:shadow-soft">
+          <div className="relative -mt-px grid grid-cols-3 divide-x border border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:w-fit sm:rounded-b-2xl sm:border-t-0 sm:shadow-soft">
             {[
               { n: "60+", label: "Vetted products" },
               { n: "30 days", label: "Free returns" },
               { n: "৳250+", label: "Free delivery" },
             ].map(({ n, label }) => (
-              <div key={label} className="px-6 py-4 sm:px-8">
-                <p className="font-display text-lg font-bold tabular-nums text-[var(--text-primary)]">{n}</p>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{label}</p>
+              <div key={label} className="px-3 py-3.5 sm:px-8 sm:py-4">
+                <p className="font-display text-base font-bold tabular-nums text-[var(--text-primary)] sm:text-lg">{n}</p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] sm:text-xs">{label}</p>
               </div>
             ))}
           </div>

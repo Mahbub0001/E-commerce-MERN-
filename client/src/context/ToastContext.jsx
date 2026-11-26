@@ -34,7 +34,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-24 z-[120] flex w-[92vw] max-w-sm flex-col gap-2">
+      <div className="pointer-events-none fixed right-4 top-24 z-[130] flex w-[92vw] max-w-sm flex-col gap-2">
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div

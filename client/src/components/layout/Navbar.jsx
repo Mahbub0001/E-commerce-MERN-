@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock3, Heart, Menu, Moon, Search, ShoppingCart, Sun, User, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -30,6 +30,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const { count } = useCart();
   const { items: wishlistItems } = useWishlist();
   const { user, logout, isAdmin } = useAuth();
@@ -132,6 +133,18 @@ export default function Navbar() {
         : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
     }`;
 
+  function handleNavClick(event, item) {
+    if (item.to === "/#deals") {
+      event.preventDefault();
+      setOpen(false);
+      if (location.pathname === "/") {
+        document.getElementById("deals")?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        navigate("/#deals");
+      }
+    }
+  }
+
   return (
     <header
       className={`sticky top-0 z-[100] border-b bg-[var(--bg-canvas)]/90 backdrop-blur-xl transition-shadow duration-200 ${
@@ -151,11 +164,26 @@ export default function Navbar() {
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-          {navItems.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === "/"} className={linkClass}>
-              {item.label}
-            </NavLink>
-          ))}
+          {navItems.map((item) => {
+            if (item.to === "/#deals") {
+              const dealsActive = location.pathname === "/" && location.hash === "#deals";
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={(e) => handleNavClick(e, item)}
+                  className={linkClass({ isActive: dealsActive })}
+                >
+                  {item.label}
+                </Link>
+              );
+            }
+            return (
+              <NavLink key={item.to} to={item.to} end={item.to === "/"} className={linkClass}>
+                {item.label}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-1.5">
@@ -258,17 +286,32 @@ export default function Navbar() {
           >
             <nav aria-label="Mobile navigation" className="container-pad grid gap-1.5 py-4">
               {[...navItems, { label: user ? "Profile" : "Sign in", to: user ? "/profile" : "/login" }].map(
-                (item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.to === "/"}
-                    onClick={() => setOpen(false)}
-                    className={linkClass}
-                  >
-                    {item.label}
-                  </NavLink>
-                )
+                (item) => {
+                  if (item.to === "/#deals") {
+                    const dealsActive = location.pathname === "/" && location.hash === "#deals";
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={(e) => handleNavClick(e, item)}
+                        className={linkClass({ isActive: dealsActive })}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  }
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.to === "/"}
+                      onClick={() => setOpen(false)}
+                      className={linkClass}
+                    >
+                      {item.label}
+                    </NavLink>
+                  );
+                }
               )}
               {user && (
                 <button

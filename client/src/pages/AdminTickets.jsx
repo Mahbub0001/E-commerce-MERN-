@@ -455,7 +455,7 @@ export default function AdminTickets() {
 
         {/* Ticket Details & Notes Modal */}
         {activeTicket && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
             <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-slate-900">
               <div className="flex items-center justify-between border-b border-slate-100 p-5 dark:border-white/10">
                 <div className="flex items-center gap-3">
@@ -522,7 +522,7 @@ export default function AdminTickets() {
                     value={adminNotes}
                     onChange={(e) => setAdminNotes(e.target.value)}
                     placeholder="Add internal resolution notes, actions taken, refund transaction ID, etc..."
-                    className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-white p-3 text-sm font-medium outline-none transition focus:border-brand-500 dark:border-white/10 dark:bg-slate-950"
+                    className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-white p-3 text-sm font-medium transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-white/10 dark:bg-slate-950"
                   />
                   <div className="mt-2 flex justify-end">
                     <Button
@@ -542,7 +542,7 @@ export default function AdminTickets() {
 
         {/* Delete Confirmation Modal */}
         {confirmDeleteModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
             <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-slate-900">
               <div className="flex items-center gap-3 text-rose-600">
                 <div className="grid h-10 w-10 place-items-center rounded-2xl bg-rose-50 dark:bg-rose-950/50">

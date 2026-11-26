@@ -34,10 +34,12 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   body {
+    overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     @apply font-sans antialiased transition-colors duration-200 selection:bg-brand-600/15 selection:text-brand-700 dark:selection:bg-brand-400/25 dark:selection:text-brand-200;

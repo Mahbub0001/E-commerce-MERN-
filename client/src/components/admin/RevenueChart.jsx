@@ -42,8 +42,8 @@ export default function RevenueChart({ data }) {
         <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
           <defs>
             <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4} />
-              <stop offset="95%" stopColor="#a855f7" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#2541E5" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#2541E5" stopOpacity={0.0} />
             </linearGradient>
           </defs>
           <CartesianGrid
@@ -64,14 +64,14 @@ export default function RevenueChart({ data }) {
             fontSize={11}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(val) => `$${val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}`}
+            tickFormatter={(val) => `৳${val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}`}
           />
           <Tooltip content={<CustomTooltip />} />
           <Area
             type="monotone"
             dataKey="revenue"
-            stroke="#6366f1"
-            strokeWidth={3}
+            stroke="#2541E5"
+            strokeWidth={2.5}
             fillOpacity={1}
             fill="url(#revenueGrad)"
           />

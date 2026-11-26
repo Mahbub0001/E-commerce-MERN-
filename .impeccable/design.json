@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T17:54:00Z",
+  "title": "Design System: NovaMart",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Electric Royal", "canonical": "#2541E5" },
+      "accent-ember": { "role": "secondary", "displayName": "Ember Spark", "canonical": "#D95D24" },
+      "neutral-canvas": { "role": "neutral", "displayName": "Cool Canvas", "canonical": "#F5F5F7" },
+      "neutral-surface": { "role": "neutral", "displayName": "Crisp Surface", "canonical": "#FFFFFF" },
+      "ink": { "role": "neutral", "displayName": "Deep Ink", "canonical": "#06060A" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero and major editorial statements only" },
+      "headline": { "displayName": "Headline", "purpose": "Section titles" },
+      "body": { "displayName": "Body", "purpose": "Descriptions, reviews, general prose" },
+      "label": { "displayName": "Label", "purpose": "Badges, navigation tags, and prices" }
+    },
+    "shadows": [
+      { "name": "soft", "value": "0 1px 2px rgba(6, 6, 10, 0.04), 0 8px 24px -8px rgba(6, 6, 10, 0.08)", "purpose": "Card resting depth" },
+      { "name": "premium", "value": "0 20px 50px -15px rgba(6, 6, 10, 0.14)", "purpose": "Hover elevation" }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Interface reveals and sheet slides" }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main transaction action button",
+      "html": "<button class=\"ds-btn-primary\">Add to cart</button>",
+      "css": ".ds-btn-primary { background: #2541E5; color: #fff; padding: 12px 24px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; transition: background 0.15s ease; } .ds-btn-primary:hover { background: #1D35C7; }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "card-product",
+      "description": "Standard catalog merchandise tile",
+      "html": "<div class=\"ds-card\"><div class=\"ds-img-wrap\"></div><div class=\"ds-body\"><div class=\"ds-title\">Reference Studio Headphones</div><div class=\"ds-price\">৳349</div></div></div>",
+      "css": ".ds-card { background: #fff; border: 1px solid #E0E0E5; border-radius: 16px; overflow: hidden; transition: box-shadow 0.2s ease; } .ds-card:hover { box-shadow: 0 20px 50px -15px rgba(6, 6, 10, 0.14); } .ds-img-wrap { aspect-ratio: 4/3; background: #EBEBED; } .ds-body { padding: 16px; } .ds-title { font-weight: 700; font-size: 16px; color: #06060A; } .ds-price { font-weight: 700; font-size: 18px; margin-top: 8px; color: #06060A; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Modern Hardware Atelier",
+    "overview": "NovaMart balances industrial design precision with catalog warmth, avoiding SaaS generic slop.",
+    "keyCharacteristics": ["Singular Boldness", "Cool Neutral Grounding", "Restrained Motion"],
+    "rules": [
+      { "name": "The Focused Blue Rule", "body": "Primary blue is used on ≤10% of any screen surface.", "section": "colors" },
+      { "name": "The No-Tracked-Caps Rule", "body": "Never use uppercase spaced-out eyebrow tags above headings.", "section": "typography" },
+      { "name": "The Flat Rest Rule", "body": "Cards rest flat with hairline borders; shadows appear on interaction.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do respect prefers-reduced-motion for all interactions.",
+      "Do ensure all interactive buttons have clear text or aria-labels.",
+      "Do format all currency in Bangladeshi Taka (৳)."
+    ],
+    "donts": [
+      "Don't add animated fade-and-slide entrances on every section.",
+      "Don't use warm cream background tones near #F4F1EA.",
+      "Don't use generic middle dots or spaced em-dashes for decoration."
+    ]
+  }
+}

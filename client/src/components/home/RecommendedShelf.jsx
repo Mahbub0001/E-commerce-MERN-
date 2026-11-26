@@ -51,14 +51,13 @@ export default function RecommendedShelf() {
   return (
     <section className="container-pad py-14 sm:py-16">
       <SectionHeader
-        eyebrow="Curated Selection"
         title="Recommended for You"
         text="Picks ranked by category affinity, customer ratings, and active seasonal offers."
         action={
           <div
             role="tablist"
             aria-label="Recommendation categories"
-            className="inline-flex flex-wrap items-center gap-1 rounded-xl border bg-surface p-1 shadow-soft"
+            className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-soft"
           >
             {tabs.map(({ id, label, Icon }) => {
               const selected = activeTab === id;
@@ -71,8 +70,8 @@ export default function RecommendedShelf() {
                   onClick={() => setActiveTab(id)}
                   className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold transition ${
                     selected
-                      ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                      : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                      ? "bg-[var(--text-primary)] text-[var(--bg-surface)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <Icon size={14} />

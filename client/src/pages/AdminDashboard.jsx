@@ -199,7 +199,7 @@ export default function AdminDashboard() {
 
       <Link
         to="/admin/products"
-        className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 to-fuchsia-600 px-4 py-2.5 text-xs sm:text-sm font-black text-white shadow-lg shadow-brand-500/20 hover:brightness-110 active:scale-95 transition"
+        className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-glow hover:bg-brand-700 active:scale-[0.985] transition dark:bg-brand-500 dark:hover:bg-brand-400"
       >
         <Plus size={16} />
         <span>Add Product</span>
@@ -343,16 +343,16 @@ export default function AdminDashboard() {
             )}
 
             {/* Customer Satisfaction & Reviews Banner */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-[1.8rem] bg-gradient-to-r from-brand-500/10 via-fuchsia-500/10 to-transparent p-5 border border-brand-500/20">
+            <div className="surface-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-fuchsia-600 text-white font-black shadow-md">
-                  <Star size={20} fill="currentColor" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm dark:bg-brand-500">
+                  <Star size={19} fill="currentColor" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                    Store Feedback: {reviewStats.avg} ★ ({reviewStats.count} customer {reviewStats.count === 1 ? "review" : "reviews"})
+                  <h4 className="text-sm font-bold text-[var(--text-primary)]">
+                    Store Feedback: {reviewStats.avg} / 5 ({reviewStats.count} customer {reviewStats.count === 1 ? "review" : "reviews"})
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Average sentiment across catalog products with active moderation.
                   </p>
                 </div>

@@ -293,12 +293,12 @@ export default function AdminProducts() {
         </div>
 
         {showModal && (
-          <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-slate-950/60 p-4">
+          <div className="fixed inset-0 z-[120] grid place-items-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
             <form onSubmit={submitProduct} className="glass-panel w-full max-w-4xl rounded-[1.8rem] p-4 sm:p-6 my-8">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-black">{editing ? "Edit Product" : "Add New Product"}</h2>
-                <button type="button" onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                  <X size={24} />
+                <button type="button" aria-label="Close modal" onClick={() => setShowModal(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/10 dark:hover:text-slate-300">
+                  <X size={22} />
                 </button>
               </div>
 
@@ -319,7 +319,7 @@ export default function AdminProducts() {
                       <div className="relative">
                         <div className="text-center">
                           <img src={form.imagePreview} alt="Preview" className="h-32 w-32 rounded-lg object-cover border-2 border-green-400" />
-                          <p className="mt-2 text-xs font-semibold text-green-600 dark:text-green-400">✓ Image ready</p>
+                          <p className="mt-2 text-xs font-semibold text-green-600 dark:text-green-400">Image ready</p>
                         </div>
                         <button
                           type="button"
@@ -336,7 +336,7 @@ export default function AdminProducts() {
 
               {/* BASIC INFO SECTION */}
               <div className="mb-6 pb-6 border-b border-slate-200 dark:border-white/10">
-                <h3 className="mb-4 text-lg font-bold text-slate-700 dark:text-slate-200">📝 Basic Information</h3>
+                <h3 className="mb-4 text-lg font-bold text-slate-700 dark:text-slate-200">Basic Information</h3>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Product Name *</span>
@@ -363,7 +363,7 @@ export default function AdminProducts() {
 
               {/* PRICING SECTION */}
               <div className="mb-6 pb-6 border-b border-slate-200 dark:border-white/10">
-                <h3 className="mb-4 text-lg font-bold text-slate-700 dark:text-slate-200">💰 Pricing & Stock</h3>
+                <h3 className="mb-4 text-lg font-bold text-slate-700 dark:text-slate-200">Pricing & Stock</h3>
                 <div className="grid gap-4 sm:grid-cols-3">
                   <label className="block">
                     <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Selling Price *</span>
@@ -385,7 +385,7 @@ export default function AdminProducts() {
 
               {/* RATINGS SECTION */}
               <div className="mb-6 pb-6 border-b border-slate-200 dark:border-white/10">
-                <h3 className="mb-4 text-lg font-bold text-slate-700 dark:text-slate-200">⭐ Ratings & Reviews</h3>
+                <h3 className="mb-4 text-lg font-bold text-slate-700 dark:text-slate-200">Ratings & Reviews</h3>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Average Rating</span>
@@ -403,7 +403,7 @@ export default function AdminProducts() {
               {/* DESCRIPTION SECTION */}
               <div className="mb-6 pb-6 border-b border-slate-200 dark:border-white/10">
                 <label className="block">
-                  <span className="mb-2 text-lg font-bold text-slate-700 dark:text-slate-200">📄 Description *</span>
+                  <span className="mb-2 block text-lg font-bold text-slate-700 dark:text-slate-200">Description *</span>
                   <textarea className="h-28 w-full rounded-lg border bg-white px-3 py-2.5 outline-none dark:border-white/10 dark:bg-slate-950" placeholder="Write a detailed product description. Include key features, benefits, and specifications..." value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} required />
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Detailed product description displayed on product pages (max 4000 characters)</p>
                 </label>
@@ -412,7 +412,7 @@ export default function AdminProducts() {
               {/* TAGS SECTION */}
               <div className="mb-6 pb-6 border-b border-slate-200 dark:border-white/10">
                 <label className="block">
-                  <span className="mb-2 text-lg font-bold text-slate-700 dark:text-slate-200">🏷️ Tags</span>
+                  <span className="mb-2 block text-lg font-bold text-slate-700 dark:text-slate-200">Tags</span>
                   <input className="w-full rounded-lg border bg-white px-3 py-2.5 outline-none dark:border-white/10 dark:bg-slate-950" placeholder="wireless, premium, audio, noise-cancellation, lightweight" value={form.tags} onChange={(e) => setForm((p) => ({ ...p, tags: e.target.value }))} />
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Comma-separated keywords for searchability (max 20 tags)</p>
                 </label>
@@ -421,7 +421,7 @@ export default function AdminProducts() {
               {/* FEATURES SECTION */}
               <div className="mb-6 pb-6 border-b border-slate-200 dark:border-white/10">
                 <label className="block">
-                  <span className="mb-2 text-lg font-bold text-slate-700 dark:text-slate-200">✨ Key Features</span>
+                  <span className="mb-2 block text-lg font-bold text-slate-700 dark:text-slate-200">Key Features</span>
                   <textarea className="h-24 w-full rounded-lg border bg-white px-3 py-2.5 outline-none dark:border-white/10 dark:bg-slate-950" placeholder="Active noise cancellation&#10;40-hour battery life&#10;Bluetooth 5.0 connectivity&#10;Premium leather earcups" value={form.features} onChange={(e) => setForm((p) => ({ ...p, features: e.target.value }))} />
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">One feature per line. Displayed as bullet points on product page (max 30 features)</p>
                 </label>
@@ -431,7 +431,7 @@ export default function AdminProducts() {
               <div className="mb-6">
                 <label className="flex items-center gap-3 rounded-lg border-2 border-amber-200/50 bg-amber-50/30 p-3 dark:border-amber-500/30 dark:bg-amber-500/5 cursor-pointer">
                   <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm((p) => ({ ...p, isFeatured: e.target.checked }))} className="h-5 w-5 cursor-pointer rounded" />
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">⭐ Featured Product</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">Featured Product</span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">(Shows on homepage)</span>
                 </label>
               </div>
@@ -448,7 +448,7 @@ export default function AdminProducts() {
                       Saving...
                     </>
                   ) : (
-                    editing ? "✓ Save Changes" : "✓ Create Product"
+                    editing ? "Save Changes" : "Create Product"
                   )}
                 </Button>
               </div>

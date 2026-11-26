@@ -217,6 +217,17 @@ export default function Products() {
     };
   }, []);
 
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        setQuickView(null);
+        setDrawerOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   async function fetchProducts() {
     setLoading(true);
     setError("");

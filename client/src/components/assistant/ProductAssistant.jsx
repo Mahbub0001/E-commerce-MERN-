@@ -23,7 +23,7 @@ import { normalizeProduct } from "../../utils/normalizeProduct";
 
 const starterPrompts = [
   "Lowest price product",
-  "Top picks under $500",
+  "Top picks under ৳500",
   "Gift for coffee lover",
   "Skincare routine items",
   "Track my order",
@@ -538,7 +538,7 @@ export default function ProductAssistant() {
             className="surface-card mb-3 flex h-[min(660px,calc(100vh-7.5rem))] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl shadow-premium sm:w-[400px]"
             aria-label="NovaBot Shopping Assistant"
           >
-            <div className="flex items-center justify-between gap-3 border-b bg-[#111317] px-4 py-3.5 text-white dark:bg-[#181B22]">
+            <div className="flex items-center justify-between gap-3 border-b bg-[#060818] px-4 py-3.5 text-white">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
                   <Bot size={20} />
@@ -654,12 +654,12 @@ export default function ProductAssistant() {
               }}
               className="border-t bg-surface p-3"
             >
-              <label className="flex min-h-11 items-center gap-2 rounded-xl border bg-canvas px-3 focus-within:border-brand-500">
+              <label className="flex min-h-11 items-center gap-2 rounded-xl border bg-canvas px-3 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/25">
                 <Search size={16} className="shrink-0 text-slate-400" />
                 <input
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
-                  placeholder="Ask: gift under $200, return policy..."
+                  placeholder="Ask: gift under ৳200, return policy..."
                   aria-label="Message NovaBot"
                   className="min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white"
                 />

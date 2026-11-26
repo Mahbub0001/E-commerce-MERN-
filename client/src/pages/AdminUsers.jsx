@@ -1,11 +1,13 @@
-import { Loader2, Search, Shield, User } from "lucide-react";
+import { AlertCircle, Loader2, Search, Shield, User } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "../components/admin/AdminShell";
 import PageTransition from "../components/common/PageTransition";
 import api from "../services/api";
 
 function roleClass(role) {
-  return role === "admin" ? "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300" : "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300";
+  return role === "admin"
+    ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+    : "bg-brand-50 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300";
 }
 
 export default function AdminUsers() {
@@ -51,21 +53,22 @@ export default function AdminUsers() {
             <p className="text-3xl font-black text-brand-600">{stats.total}</p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Total Users</p>
           </div>
-          <div className="glass-panel rounded-[1.5rem] p-4 text-center">
-            <p className="text-3xl font-black text-purple-600">{stats.admins}</p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Admins</p>
+          <div className="surface-card rounded-2xl p-4 text-center">
+            <p className="text-3xl font-bold tabular-nums text-amber-600 dark:text-amber-400">{stats.admins}</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">Admins</p>
           </div>
-          <div className="glass-panel rounded-[1.5rem] p-4 text-center">
-            <p className="text-3xl font-black text-blue-600">{stats.regularUsers}</p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Regular Users</p>
+          <div className="surface-card rounded-2xl p-4 text-center">
+            <p className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">{stats.regularUsers}</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">Regular Users</p>
           </div>
         </div>
 
-        <div className="glass-panel rounded-[1.8rem] p-4 sm:p-5">
-          <div className="mb-4 max-w-md relative">
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="relative mb-4 max-w-md">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
-              className="h-11 w-full rounded-2xl border bg-white pl-9 pr-3 outline-none dark:border-white/10 dark:bg-slate-950"
+              aria-label="Search users by name or email"
+              className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9 pr-3 text-sm transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               placeholder="Search users by name or email..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -73,8 +76,9 @@ export default function AdminUsers() {
           </div>
 
           {error && (
-            <p className="mb-3 rounded-xl bg-rose-100 px-3 py-2 text-sm font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-200">
-              ⚠️ {error}
+            <p className="mb-3 flex items-center gap-2 rounded-xl bg-rose-100 px-3 py-2 text-sm font-semibold text-rose-700 dark:bg-rose-500/15 dark:text-rose-200">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{error}</span>
             </p>
           )}
 
