@@ -1,18 +1,20 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Filter, Search, SlidersHorizontal, Star, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Filter, Search, ShoppingCart, SlidersHorizontal, Star, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Button from "../components/common/Button";
 import PageTransition from "../components/common/PageTransition";
+import Pagination from "../components/common/Pagination";
 import ProductCard from "../components/product/ProductCard";
+import { useCart } from "../context/CartContext";
 import api from "../services/api";
 import { formatCurrency } from "../utils/formatCurrency";
 import { normalizeProduct } from "../utils/normalizeProduct";
 
 const sortOptions = [
-  { label: "Newest", value: "newest" },
-  { label: "Price Low to High", value: "price_asc" },
-  { label: "Price High to Low", value: "price_desc" },
+  { label: "Newest Arrivals", value: "newest" },
+  { label: "Price: Low to High", value: "price_asc" },
+  { label: "Price: High to Low", value: "price_desc" },
   { label: "Top Rated", value: "rating_desc" },
 ];
 
@@ -34,15 +36,15 @@ const DEFAULT_MAX_PRICE = 3000;
 
 function SkeletonGrid() {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {Array.from({ length: 8 }).map((_, index) => (
-        <div key={index} className="overflow-hidden rounded-[1.75rem] border bg-white shadow-sm dark:border-white/10 dark:bg-slate-900">
-          <div className="h-56 animate-pulse bg-slate-200 dark:bg-slate-800" />
-          <div className="space-y-4 p-5">
-            <div className="h-3 w-24 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
-            <div className="h-5 w-3/4 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
-            <div className="h-4 w-32 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
-            <div className="h-10 w-full animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div key={index} className="surface-card overflow-hidden rounded-2xl">
+          <div className="aspect-[4/3] animate-pulse bg-subtle" />
+          <div className="space-y-3 p-5">
+            <div className="h-3 w-24 animate-pulse rounded-full bg-subtle" />
+            <div className="h-5 w-3/4 animate-pulse rounded-full bg-subtle" />
+            <div className="h-4 w-28 animate-pulse rounded-full bg-subtle" />
+            <div className="h-10 w-full animate-pulse rounded-xl bg-subtle" />
           </div>
         </div>
       ))}
@@ -60,10 +62,12 @@ function FilterPanel({
   maxPrice,
 }) {
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div>
-        <p className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-slate-500">Category</p>
-        <div className="grid gap-2">
+        <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Category
+        </p>
+        <div className="grid gap-1.5">
           {categories.map((category) => {
             const isSelected =
               (filters.category || "All").trim().toLowerCase() === category.trim().toLowerCase();
@@ -72,10 +76,10 @@ function FilterPanel({
                 key={category}
                 type="button"
                 onClick={() => onCategoryChange(category)}
-                className={`rounded-2xl px-4 py-3 text-left text-sm font-bold transition ${
+                className={`cursor-pointer rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${
                   isSelected
-                    ? "bg-slate-950 text-white shadow-sm dark:bg-white dark:text-slate-950"
-                    : "bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-white/10"
+                    ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                    : "text-slate-700 hover:bg-subtle dark:text-slate-300"
                 }`}
               >
                 {category}
@@ -85,12 +89,20 @@ function FilterPanel({
         </div>
       </div>
 
-      <div>
+      <div className="border-t pt-5">
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-slate-500">Max Price</p>
-          <span className="text-sm font-black">{formatCurrency(filters.priceRange)}</span>
+          <label
+            htmlFor="price-range-slider"
+            className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+          >
+            Max Price
+          </label>
+          <span className="text-sm font-bold text-slate-950 tabular-nums dark:text-white">
+            {formatCurrency(filters.priceRange)}
+          </span>
         </div>
         <input
+          id="price-range-slider"
           type="range"
           min="0"
           max={maxPrice}
@@ -101,27 +113,29 @@ function FilterPanel({
             setFilters((current) => ({ ...current, priceRange }));
             setPagination((prev) => ({ ...prev, page: 1 }));
           }}
-          className="w-full accent-brand-600"
+          className="w-full cursor-pointer accent-brand-600"
         />
-        <div className="mt-2 flex justify-between text-xs font-bold text-slate-500">
+        <div className="mt-1.5 flex justify-between text-xs font-medium text-slate-500 tabular-nums">
           <span>{formatCurrency(0)}</span>
           <span>{formatCurrency(maxPrice)}</span>
         </div>
       </div>
 
-      <div>
-        <p className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-slate-500">Rating</p>
-        <div className="grid gap-2">
+      <div className="border-t pt-5">
+        <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Customer Rating
+        </p>
+        <div className="grid gap-1.5">
           <button
             type="button"
             onClick={() => {
               setFilters((current) => ({ ...current, rating: 0 }));
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
-            className={`rounded-2xl px-4 py-3 text-left text-sm font-bold transition ${
+            className={`cursor-pointer rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${
               filters.rating === 0
                 ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                : "bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-white/10"
+                : "text-slate-700 hover:bg-subtle dark:text-slate-300"
             }`}
           >
             All ratings
@@ -134,29 +148,32 @@ function FilterPanel({
                 setFilters((current) => ({ ...current, rating }));
                 setPagination((prev) => ({ ...prev, page: 1 }));
               }}
-              className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition ${
+              className={`flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                 filters.rating === rating
                   ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                  : "bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-white/10"
+                  : "text-slate-700 hover:bg-subtle dark:text-slate-300"
               }`}
             >
-              <Star size={16} fill="currentColor" className="text-amber-500" /> {rating}+ stars
+              <Star size={14} fill="currentColor" className="text-amber-500" />
+              <span className="tabular-nums">{rating}+ stars</span>
             </button>
           ))}
         </div>
       </div>
 
       <Button variant="secondary" onClick={clearFilters} className="w-full">
-        Clear filters
+        Reset all filters
       </Button>
     </div>
   );
 }
 
 export default function Products() {
+  const { addToCart } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryFromUrl = searchParams.get("q") || "";
   const categoryFromUrl = searchParams.get("category") || "All";
+  const sortFromUrl = searchParams.get("sort") || "newest";
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -169,10 +186,9 @@ export default function Products() {
     category: categoryFromUrl,
     priceRange: DEFAULT_MAX_PRICE,
     rating: 0,
-    sort: "newest",
+    sort: sortFromUrl,
   });
 
-  // Fetch all unique categories from backend so sidebar persistently shows all store categories
   useEffect(() => {
     let isMounted = true;
     async function loadCategories() {
@@ -260,9 +276,10 @@ export default function Products() {
       ...current,
       search: queryFromUrl,
       category: categoryFromUrl || "All",
+      sort: sortFromUrl || "newest",
     }));
     setPagination((current) => ({ ...current, page: 1 }));
-  }, [queryFromUrl, categoryFromUrl]);
+  }, [queryFromUrl, categoryFromUrl, sortFromUrl]);
 
   function handleCategoryChange(category) {
     setFilters((current) => ({ ...current, category }));
@@ -304,34 +321,54 @@ export default function Products() {
     setSearchParams({});
   }
 
+  const hasActiveFilters =
+    filters.category !== "All" ||
+    Boolean(filters.search.trim()) ||
+    filters.priceRange < DEFAULT_MAX_PRICE ||
+    filters.rating > 0;
+
   return (
     <PageTransition>
-      <section className="container-pad py-8 pb-14 sm:py-10 sm:pb-12">
-        <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <section className="container-pad py-8 pb-16 sm:py-10">
+        {/* Storefront Catalog Header */}
+        <div className="mb-8 flex flex-col gap-5 border-b pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-black uppercase tracking-[0.24em] text-brand-600 dark:text-brand-100">Shop</p>
-            <h1 className="mt-3 text-4xl font-black sm:text-5xl">Explore products</h1>
-            <p className="mt-3 text-slate-600 dark:text-slate-300">{loading ? "Loading products..." : `${pagination.total || products.length} products found`}</p>
+            <p className="text-xs font-semibold text-brand-600 dark:text-brand-300">
+              NovaMart Catalog
+            </p>
+            <h1 className="mt-1.5 font-display text-3xl font-bold text-slate-950 dark:text-white sm:text-5xl">
+              {filters.category !== "All" ? filters.category : "All Products"}
+            </h1>
+            <p className="mt-2 text-sm text-slate-600 tabular-nums dark:text-slate-400">
+              {loading
+                ? "Updating catalog..."
+                : `${pagination.total || products.length} curated products available`}
+            </p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto] lg:min-w-[520px]">
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto] lg:min-w-[500px]">
             <label className="relative block">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                size={18}
+              />
               <input
                 value={filters.search}
                 onChange={(event) => handleSearchChange(event.target.value)}
-                placeholder="Search by product name"
-                className="h-14 w-full rounded-2xl border bg-white pl-12 pr-4 outline-none transition focus:border-brand-500 dark:border-white/10 dark:bg-slate-900"
+                placeholder="Filter by product or brand..."
+                aria-label="Search products"
+                className="h-12 w-full rounded-xl border bg-surface pl-10 pr-4 text-sm text-slate-950 outline-none transition focus:border-brand-500 dark:text-white"
               />
             </label>
             <select
               value={filters.sort}
+              aria-label="Sort products"
               onChange={(event) => {
                 const nextSort = event.target.value;
                 setFilters((current) => ({ ...current, sort: nextSort }));
                 setPagination((prev) => ({ ...prev, page: 1 }));
               }}
-              className="h-14 rounded-2xl border bg-white px-4 text-sm font-black outline-none dark:border-white/10 dark:bg-slate-900"
+              className="h-12 cursor-pointer rounded-xl border bg-surface px-4 text-sm font-semibold text-slate-900 outline-none focus:border-brand-500 dark:text-white"
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -342,22 +379,79 @@ export default function Products() {
           </div>
         </div>
 
+        {/* Active Filters Pill Bar */}
+        {hasActiveFilters && (
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500">Active filters:</span>
+            {filters.category !== "All" && (
+              <button
+                type="button"
+                onClick={() => handleCategoryChange("All")}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border bg-surface px-3 py-1 text-xs font-semibold text-slate-800 hover:border-rose-300 dark:text-slate-200"
+              >
+                {filters.category} <X size={12} />
+              </button>
+            )}
+            {filters.search.trim() && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange("")}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border bg-surface px-3 py-1 text-xs font-semibold text-slate-800 hover:border-rose-300 dark:text-slate-200"
+              >
+                "{filters.search.trim()}" <X size={12} />
+              </button>
+            )}
+            {filters.priceRange < DEFAULT_MAX_PRICE && (
+              <button
+                type="button"
+                onClick={() => setFilters((c) => ({ ...c, priceRange: DEFAULT_MAX_PRICE }))}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border bg-surface px-3 py-1 text-xs font-semibold text-slate-800 hover:border-rose-300 dark:text-slate-200"
+              >
+                Max {formatCurrency(filters.priceRange)} <X size={12} />
+              </button>
+            )}
+            {filters.rating > 0 && (
+              <button
+                type="button"
+                onClick={() => setFilters((c) => ({ ...c, rating: 0 }))}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border bg-surface px-3 py-1 text-xs font-semibold text-slate-800 hover:border-rose-300 dark:text-slate-200"
+              >
+                {filters.rating}+ stars <X size={12} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="ml-1 cursor-pointer text-xs font-bold text-brand-600 hover:underline dark:text-brand-300"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
+
+        {/* Mobile Filter Trigger */}
         <div className="mb-5 flex items-center justify-between lg:hidden">
           <button
+            type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white dark:bg-white dark:text-slate-950"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
           >
-            <SlidersHorizontal size={18} /> Filters
+            <SlidersHorizontal size={16} /> Filters
           </button>
-          <span className="text-sm font-bold text-slate-500">{pagination.total || products.length} results</span>
+          <span className="text-sm font-semibold text-slate-500 tabular-nums">
+            {pagination.total || products.length} results
+          </span>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+        <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+          {/* Desktop Sidebar */}
           <aside className="hidden lg:block">
-            <div className="glass-panel sticky top-28 rounded-[2rem] p-5">
-              <div className="mb-6 flex items-center gap-3">
-                <Filter className="text-brand-600" />
-                <h2 className="text-xl font-black">Filters</h2>
+            <div className="surface-card sticky top-24 rounded-2xl p-5">
+              <div className="mb-5 flex items-center gap-2.5 border-b pb-4">
+                <Filter size={17} className="text-brand-600 dark:text-brand-300" />
+                <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+                  Filters
+                </h2>
               </div>
               <FilterPanel
                 filters={filters}
@@ -371,46 +465,65 @@ export default function Products() {
             </div>
           </aside>
 
+          {/* Product Results Grid */}
           <div>
             {loading ? (
               <SkeletonGrid />
             ) : error ? (
-              <div className="glass-panel rounded-[2rem] p-8 text-center">
-                <h2 className="text-2xl font-black text-rose-600">Failed to load products</h2>
-                <p className="mt-3 text-slate-600 dark:text-slate-300">{error}</p>
-                <Button className="mt-5" onClick={fetchProducts}>Retry</Button>
+              <div className="surface-card rounded-2xl p-10 text-center">
+                <h2 className="font-display text-2xl font-bold text-rose-600">
+                  Failed to load products
+                </h2>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{error}</p>
+                <Button className="mt-5" onClick={fetchProducts}>
+                  Retry
+                </Button>
               </div>
             ) : products.length === 0 ? (
-              <div className="glass-panel rounded-[2rem] p-10 text-center">
-                <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100">
-                  <Search size={28} />
+              <div className="surface-card rounded-2xl p-12 text-center">
+                <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300">
+                  <Search size={24} />
                 </div>
-                <h2 className="mt-6 text-2xl font-black">No products found</h2>
-                <p className="mx-auto mt-3 max-w-md text-slate-600 dark:text-slate-300">
-                  Try changing search, category, price, or rating filters.
+                <h2 className="mt-5 font-display text-2xl font-bold text-slate-950 dark:text-white">
+                  No matching products
+                </h2>
+                <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
+                  Try widening your price limit, switching categories, or clearing the search term.
                 </p>
                 <Button onClick={clearFilters} className="mt-6">
-                  Clear filters
+                  Reset filters
                 </Button>
               </div>
             ) : (
               <>
-                <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {products.map((product) => (
-                    <ProductCard key={product._id} product={product} onQuickView={setQuickView} />
+                    <ProductCard
+                      key={product._id}
+                      product={product}
+                      onQuickView={setQuickView}
+                    />
                   ))}
-                </motion.div>
-                <div className="mt-8 flex items-center justify-center gap-3">
-                  <Button variant="secondary" disabled={pagination.page <= 1} onClick={() => setPagination((prev) => ({ ...prev, page: prev.page - 1 }))}>Prev</Button>
-                  <span className="text-sm font-bold">Page {pagination.page} of {pagination.pages || 1}</span>
-                  <Button variant="secondary" disabled={pagination.page >= (pagination.pages || 1)} onClick={() => setPagination((prev) => ({ ...prev, page: prev.page + 1 }))}>Next</Button>
                 </div>
+
+                <Pagination
+                  className="mt-8 border-t pt-6"
+                  currentPage={pagination.page}
+                  totalPages={pagination.pages || 1}
+                  totalItems={pagination.total}
+                  pageSize={pagination.limit}
+                  onPageChange={(nextPage) => {
+                    setPagination((prev) => ({ ...prev, page: nextPage }));
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                />
               </>
             )}
           </div>
         </div>
       </section>
 
+      {/* Mobile Filter Drawer */}
       <AnimatePresence>
         {drawerOpen && (
           <>
@@ -419,19 +532,25 @@ export default function Products() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-[70] bg-slate-950/50 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-[110] bg-slate-950/55 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 260 }}
-              className="fixed inset-x-0 bottom-0 z-[80] max-h-[86vh] overflow-y-auto rounded-t-[2rem] bg-mist p-5 shadow-premium dark:bg-slate-950 lg:hidden"
+              transition={{ type: "spring", damping: 30, stiffness: 280 }}
+              className="fixed inset-x-0 bottom-0 z-[120] max-h-[86vh] overflow-y-auto rounded-t-3xl border-t bg-surface p-5 shadow-premium lg:hidden"
+              aria-label="Filter products drawer"
             >
-              <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-black">Filters</h2>
-                <button onClick={() => setDrawerOpen(false)} className="rounded-full bg-white p-3 dark:bg-slate-900">
-                  <X size={20} />
+              <div className="mb-5 flex items-center justify-between border-b pb-4">
+                <h2 className="font-display text-xl font-bold">Filters</h2>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close filters"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-subtle text-slate-700 dark:text-slate-200"
+                >
+                  <X size={18} />
                 </button>
               </div>
               <FilterPanel
@@ -444,52 +563,109 @@ export default function Products() {
                 maxPrice={DEFAULT_MAX_PRICE}
               />
               <Button onClick={() => setDrawerOpen(false)} className="mt-5 w-full">
-                Show {pagination.total || products.length} products
+                View {pagination.total || products.length} results
               </Button>
             </motion.aside>
           </>
         )}
       </AnimatePresence>
 
+      {/* Enhanced Quick View Modal */}
       <AnimatePresence>
         {quickView && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[120] grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm"
             onClick={() => setQuickView(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Quick view: ${quickView.name}`}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20 }}
+              exit={{ opacity: 0, scale: 0.96, y: 14 }}
+              transition={{ duration: 0.18 }}
               onClick={(event) => event.stopPropagation()}
-              className="glass-panel w-full max-w-3xl overflow-hidden rounded-[2rem]"
+              className="surface-card w-full max-w-3xl overflow-hidden rounded-3xl"
             >
               <div className="grid md:grid-cols-2">
-                <img src={quickView.image} alt={quickView.name} className="h-full min-h-80 w-full object-cover" />
-                <div className="p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.2em] text-brand-600">{quickView.category}</p>
-                      <h3 className="mt-3 text-3xl font-black">{quickView.name}</h3>
+                <div className="bg-subtle">
+                  <img
+                    src={quickView.image}
+                    alt={quickView.name}
+                    className="h-full min-h-72 w-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-col justify-between p-6 sm:p-7">
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-semibold text-brand-600 dark:text-brand-300">
+                          {quickView.category}
+                        </p>
+                        <h3 className="mt-1 font-display text-2xl font-bold text-slate-950 dark:text-white">
+                          {quickView.name}
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setQuickView(null)}
+                        aria-label="Close quick view"
+                        className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-subtle text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+                      >
+                        <X size={18} />
+                      </button>
                     </div>
-                    <button onClick={() => setQuickView(null)} className="rounded-full bg-white p-3 dark:bg-slate-950">
-                      <X size={18} />
-                    </button>
+
+                    <div className="mt-3 flex items-center gap-2 text-sm">
+                      <Star size={16} fill="currentColor" className="text-amber-500" />
+                      <span className="font-bold tabular-nums">{quickView.rating}</span>
+                      <span className="text-slate-500 tabular-nums">
+                        ({quickView.reviews ?? quickView.numReviews ?? 0} reviews)
+                      </span>
+                    </div>
+
+                    <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {quickView.description}
+                    </p>
                   </div>
-                  <div className="mt-4 flex items-center gap-2 text-amber-500">
-                    <Star size={18} fill="currentColor" />
-                    <span className="font-black">{quickView.rating}</span>
-                    <span className="text-slate-500">({quickView.reviews} reviews)</span>
-                  </div>
-                  <p className="mt-5 leading-7 text-slate-600 dark:text-slate-300">{quickView.description}</p>
-                  <div className="mt-6 flex items-end gap-3">
-                    <span className="text-4xl font-black">{formatCurrency(quickView.price)}</span>
-                    {quickView.oldPrice > quickView.price && (
-                      <span className="text-lg text-slate-400 line-through">{formatCurrency(quickView.oldPrice)}</span>
-                    )}
+
+                  <div className="mt-6 border-t pt-5">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-display text-3xl font-bold text-slate-950 tabular-nums dark:text-white">
+                        {formatCurrency(quickView.price)}
+                      </span>
+                      {quickView.oldPrice > quickView.price && (
+                        <span className="text-base text-slate-400 line-through tabular-nums">
+                          {formatCurrency(quickView.oldPrice)}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                      <Button
+                        type="button"
+                        onClick={() => {
+                          addToCart(quickView, 1);
+                          setQuickView(null);
+                        }}
+                        className="w-full"
+                      >
+                        <ShoppingCart size={16} /> Add to cart
+                      </Button>
+                      <Button
+                        as={Link}
+                        to={`/products/${quickView._id}`}
+                        variant="secondary"
+                        onClick={() => setQuickView(null)}
+                        className="w-full"
+                      >
+                        Full Details
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>

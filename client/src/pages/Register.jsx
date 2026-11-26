@@ -8,7 +8,7 @@ import { useAuth } from "../context/AuthContext";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Register() {
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "", role: "user" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -18,9 +18,9 @@ export default function Register() {
 
   function validate() {
     if (!form.name.trim() || !form.email.trim() || !form.password.trim() || !form.confirmPassword.trim()) {
-      return "All fields required.";
+      return "All fields are required.";
     }
-    if (!EMAIL_RE.test(form.email)) return "Enter valid email address.";
+    if (!EMAIL_RE.test(form.email)) return "Please enter a valid email address.";
     if (form.password.length < 6) return "Password must be at least 6 characters.";
     if (form.password !== form.confirmPassword) return "Passwords do not match.";
     return "";
@@ -48,105 +48,123 @@ export default function Register() {
 
   return (
     <PageTransition>
-      <section className="relative overflow-hidden py-8 pb-14 sm:py-12">
-        <AnimatedAuthBackground />
-        <div className="container-pad relative z-10 grid min-h-[calc(100vh-10rem)] place-items-center">
-          <form onSubmit={handleSubmit} className="glass-panel w-full max-w-md rounded-[2rem] p-5 sm:p-10">
-            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-fuchsia-600 text-white shadow-premium">
-              <UserPlus />
-            </div>
-            <h1 className="mt-6 text-3xl font-black">Create account</h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Role defaults to user. Admin assigned backend only.</p>
+      <section className="container-pad grid min-h-[calc(100vh-10rem)] place-items-center py-10 pb-16">
+        <form onSubmit={handleSubmit} className="surface-card w-full max-w-md rounded-3xl p-6 sm:p-10">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-950 text-white dark:bg-white dark:text-slate-950">
+            <UserPlus size={20} />
+          </div>
+          <h1 className="mt-5 font-display text-3xl font-bold text-slate-950 dark:text-white">
+            Create an account
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+            Join NovaMart for faster checkout, order tracking, and saved wishlists.
+          </p>
 
-            {error && (
-              <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/90 p-3 text-sm font-bold text-rose-700 dark:border-rose-700/60 dark:bg-rose-500/15 dark:text-rose-200">
-                {error}
-              </p>
-            )}
-
-            <div className="mt-6 grid gap-4">
-              <label className="grid gap-2">
-                <span className="text-sm font-semibold">Name</span>
-                <div className="flex items-center rounded-2xl border bg-white/80 px-3 py-3 dark:border-white/10 dark:bg-slate-950/70">
-                  <User size={16} className="text-slate-500" />
-                  <input
-                    className="ml-2 w-full bg-transparent outline-none"
-                    placeholder="Full name"
-                    value={form.name}
-                    onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                  />
-                </div>
-              </label>
-
-              <label className="grid gap-2">
-                <span className="text-sm font-semibold">Email</span>
-                <div className="flex items-center rounded-2xl border bg-white/80 px-3 py-3 dark:border-white/10 dark:bg-slate-950/70">
-                  <Mail size={16} className="text-slate-500" />
-                  <input
-                    className="ml-2 w-full bg-transparent outline-none"
-                    placeholder="you@example.com"
-                    value={form.email}
-                    onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
-                  />
-                </div>
-              </label>
-
-              <label className="grid gap-2">
-                <span className="text-sm font-semibold">Password</span>
-                <div className="flex items-center rounded-2xl border bg-white/80 px-3 py-3 dark:border-white/10 dark:bg-slate-950/70">
-                  <Lock size={16} className="text-slate-500" />
-                  <input
-                    className="ml-2 w-full bg-transparent outline-none"
-                    placeholder="Create password"
-                    type={showPassword ? "text" : "password"}
-                    value={form.password}
-                    onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
-                  />
-                  <button type="button" onClick={() => setShowPassword((prev) => !prev)} className="text-slate-500">
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-              </label>
-
-              <label className="grid gap-2">
-                <span className="text-sm font-semibold">Confirm password</span>
-                <div className="flex items-center rounded-2xl border bg-white/80 px-3 py-3 dark:border-white/10 dark:bg-slate-950/70">
-                  <Lock size={16} className="text-slate-500" />
-                  <input
-                    className="ml-2 w-full bg-transparent outline-none"
-                    placeholder="Repeat password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={form.confirmPassword}
-                    onChange={(e) => setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
-                  />
-                  <button type="button" onClick={() => setShowConfirmPassword((prev) => !prev)} className="text-slate-500">
-                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-              </label>
-            </div>
-
-            <p className="mt-4 text-sm text-slate-500">Role: <span className="font-bold uppercase">{form.role}</span></p>
-
-            <Button className="mt-6 min-h-12 w-full justify-center" type="submit" disabled={loading}>
-              {loading ? <Loader2 size={18} className="animate-spin" /> : "Register"}
-            </Button>
-            <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-300">
-              Already registered? <Link to="/login" className="font-black text-brand-600 dark:text-brand-300">Login</Link>
+          {error && (
+            <p
+              role="alert"
+              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"
+            >
+              {error}
             </p>
-          </form>
-        </div>
+          )}
+
+          <div className="mt-6 grid gap-4">
+            <div>
+              <label htmlFor="reg-name" className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Full Name
+              </label>
+              <div className="flex h-12 items-center rounded-xl border bg-canvas px-3.5 focus-within:border-brand-500">
+                <User size={16} className="text-slate-400" />
+                <input
+                  id="reg-name"
+                  className="ml-2.5 w-full bg-transparent text-sm text-slate-950 outline-none dark:text-white"
+                  placeholder="Your full name"
+                  value={form.name}
+                  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-email" className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Email Address
+              </label>
+              <div className="flex h-12 items-center rounded-xl border bg-canvas px-3.5 focus-within:border-brand-500">
+                <Mail size={16} className="text-slate-400" />
+                <input
+                  id="reg-email"
+                  type="email"
+                  className="ml-2.5 w-full bg-transparent text-sm text-slate-950 outline-none dark:text-white"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-password" className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Password
+              </label>
+              <div className="flex h-12 items-center rounded-xl border bg-canvas px-3.5 focus-within:border-brand-500">
+                <Lock size={16} className="text-slate-400" />
+                <input
+                  id="reg-password"
+                  className="ml-2.5 w-full bg-transparent text-sm text-slate-950 outline-none dark:text-white"
+                  placeholder="At least 6 characters"
+                  type={showPassword ? "text" : "password"}
+                  value={form.password}
+                  onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-confirm" className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Confirm Password
+              </label>
+              <div className="flex h-12 items-center rounded-xl border bg-canvas px-3.5 focus-within:border-brand-500">
+                <Lock size={16} className="text-slate-400" />
+                <input
+                  id="reg-confirm"
+                  className="ml-2.5 w-full bg-transparent text-sm text-slate-950 outline-none dark:text-white"
+                  placeholder="Repeat password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={form.confirmPassword}
+                  onChange={(e) => setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                >
+                  {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <Button className="mt-6 min-h-12 w-full justify-center" type="submit" disabled={loading}>
+            {loading ? <Loader2 size={18} className="animate-spin" /> : "Create account"}
+          </Button>
+          <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-400">
+            Already registered?{" "}
+            <Link to="/login" className="font-bold text-brand-600 hover:underline dark:text-brand-300">
+              Sign in
+            </Link>
+          </p>
+        </form>
       </section>
     </PageTransition>
-  );
-}
-
-function AnimatedAuthBackground() {
-  return (
-    <>
-      <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 animate-pulse rounded-full bg-brand-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-10 bottom-20 h-80 w-80 animate-pulse rounded-full bg-fuchsia-500/20 blur-3xl [animation-delay:500ms]" />
-      <div className="pointer-events-none absolute left-1/2 top-[38%] h-52 w-52 -translate-x-1/2 rounded-full bg-cyan-300/15 blur-3xl" />
-    </>
   );
 }

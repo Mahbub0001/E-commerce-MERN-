@@ -1,10 +1,16 @@
 import { motion } from "framer-motion";
 import { Flame, Sparkles, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
-import ProductCard from "../product/ProductCard";
-import SectionHeader from "../common/SectionHeader";
 import api from "../../services/api";
 import { normalizeProduct } from "../../utils/normalizeProduct";
+import SectionHeader from "../common/SectionHeader";
+import ProductCard from "../product/ProductCard";
+
+const tabs = [
+  { id: "forYou", label: "For You", Icon: Sparkles },
+  { id: "trending", label: "Trending", Icon: Flame },
+  { id: "flashDeals", label: "Top Deals", Icon: Zap },
+];
 
 export default function RecommendedShelf() {
   const [activeTab, setActiveTab] = useState("forYou");
@@ -43,74 +49,61 @@ export default function RecommendedShelf() {
   const activeList = data[activeTab] || [];
 
   return (
-    <section className="container-pad py-16">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeader
-          eyebrow="Smart Picks"
-          title="Curated Recommendations"
-          text="Dynamic suggestions tailored by user affinity, ratings, and catalog trends."
-        />
-
-        {/* Tab Switcher */}
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/70 p-1.5 shadow-sm backdrop-blur-md dark:bg-slate-900/80">
-          <button
-            type="button"
-            onClick={() => setActiveTab("forYou")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition ${
-              activeTab === "forYou"
-                ? "bg-slate-950 text-white shadow-sm dark:bg-white dark:text-slate-950"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-            }`}
+    <section className="container-pad py-14 sm:py-16">
+      <SectionHeader
+        eyebrow="Curated Selection"
+        title="Recommended for You"
+        text="Picks ranked by category affinity, customer ratings, and active seasonal offers."
+        action={
+          <div
+            role="tablist"
+            aria-label="Recommendation categories"
+            className="inline-flex flex-wrap items-center gap-1 rounded-xl border bg-surface p-1 shadow-soft"
           >
-            <Sparkles size={15} /> For You
-          </button>
+            {tabs.map(({ id, label, Icon }) => {
+              const selected = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={selected}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold transition ${
+                    selected
+                      ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                      : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                  }`}
+                >
+                  <Icon size={14} />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        }
+      />
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("trending")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition ${
-              activeTab === "trending"
-                ? "bg-slate-950 text-white shadow-sm dark:bg-white dark:text-slate-950"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-            }`}
-          >
-            <Flame size={15} /> Trending
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("flashDeals")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition ${
-              activeTab === "flashDeals"
-                ? "bg-slate-950 text-white shadow-sm dark:bg-white dark:text-slate-950"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-            }`}
-          >
-            <Zap size={15} /> Top Deals
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-10">
+      <div className="mt-8">
         {loading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-80 animate-pulse rounded-[1.75rem] border bg-slate-100 dark:border-white/10 dark:bg-slate-900"
+                className="h-80 animate-pulse rounded-2xl border bg-surface"
               />
             ))}
           </div>
         ) : activeList.length === 0 ? (
-          <div className="glass-panel rounded-[2rem] p-10 text-center text-slate-500">
-            No recommendations in this category yet.
+          <div className="surface-card rounded-2xl p-10 text-center text-sm text-slate-500">
+            No recommendations available in this lane right now.
           </div>
         ) : (
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.22 }}
             className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
           >
             {activeList.slice(0, 8).map((product) => (

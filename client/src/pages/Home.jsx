@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   Dumbbell,
   Gamepad2,
   Gem,
@@ -16,248 +17,268 @@ import {
   Truck,
   Utensils,
   Watch,
-  Zap,
 } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../components/common/Button";
 import PageTransition from "../components/common/PageTransition";
 import SectionHeader from "../components/common/SectionHeader";
 import FlashSaleCountdown from "../components/home/FlashSaleCountdown";
 import RecommendedShelf from "../components/home/RecommendedShelf";
-import ProductCard from "../components/product/ProductCard";
 import { sampleProducts } from "../data/sampleProducts";
 import { formatCurrency } from "../utils/formatCurrency";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } },
-};
-
 const categories = [
-  { title: "Electronics", icon: Smartphone, gradient: "from-cyan-500 to-blue-600" },
-  { title: "Fashion", icon: Shirt, gradient: "from-fuchsia-500 to-rose-500" },
-  { title: "Fitness", icon: Dumbbell, gradient: "from-emerald-500 to-teal-600" },
-  { title: "Gaming", icon: Gamepad2, gradient: "from-violet-500 to-indigo-600" },
-  { title: "Home", icon: HomeIcon, gradient: "from-orange-500 to-amber-500" },
-  { title: "Accessories", icon: Watch, gradient: "from-slate-700 to-slate-950" },
-  { title: "Beauty & Skincare", icon: Sparkles, gradient: "from-pink-500 to-rose-600" },
-  { title: "Audio & Studio", icon: Headphones, gradient: "from-purple-600 to-blue-600" },
-  { title: "Kitchen & Gourmet", icon: Utensils, gradient: "from-red-500 to-orange-500" },
-  { title: "Books & Stationery", icon: BookOpen, gradient: "from-teal-600 to-emerald-600" },
+  { title: "Electronics", count: "Tech & Computing", icon: Smartphone },
+  { title: "Audio & Studio", count: "Hi-Fi & Mics", icon: Headphones },
+  { title: "Gaming", count: "Consoles & Peripherals", icon: Gamepad2 },
+  { title: "Home", count: "Desk & Smart Living", icon: HomeIcon },
+  { title: "Fashion", count: "Apparel & Footwear", icon: Shirt },
+  { title: "Fitness", count: "Training & Wearables", icon: Dumbbell },
+  { title: "Accessories", count: "Everyday Carry", icon: Watch },
+  { title: "Beauty & Skincare", count: "Daily Formulas", icon: Sparkles },
+  { title: "Kitchen & Gourmet", count: "Coffee & Cookware", icon: Utensils },
+  { title: "Books & Stationery", count: "Notebooks & Pens", icon: BookOpen },
 ];
 
 const reasons = [
-  { title: "Fast Delivery", text: "Priority dispatch and clear order tracking.", icon: Truck },
-  { title: "Secure Checkout", text: "JWT-ready account flow and protected checkout.", icon: ShieldCheck },
-  { title: "Premium Quality", text: "Curated products with clean detail pages.", icon: Gem },
-  { title: "24/7 Support", text: "Polished support touchpoints for shoppers.", icon: Headphones },
+  {
+    title: "Express Dispatch",
+    text: "Complimentary delivery on orders over $250 with live shipment tracking.",
+    icon: Truck,
+  },
+  {
+    title: "Protected Checkout",
+    text: "Multi-step verification, encrypted sessions, and transparent pricing.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Curated Quality",
+    text: "Every object is vetted for build finish, durability, and verified ratings.",
+    icon: Gem,
+  },
+  {
+    title: "24/7 AI & Care Support",
+    text: "Instant answers, order lookup, and support tickets via NovaBot.",
+    icon: Headphones,
+  },
 ];
-
-const floatingCards = [
-  { name: "NovaPods Max", price: 189, image: sampleProducts[0].image, className: "left-3 top-10 sm:left-8" },
-  { name: "PulseFit Pro", price: 129, image: sampleProducts[1].image, className: "right-2 top-32 sm:right-8" },
-  { name: "NovaStation X", price: 499, image: sampleProducts[4].image, className: "bottom-8 left-12 sm:left-24" },
-];
-
-function Reveal({ children, className = "", delay = 0 }) {
-  return (
-    <motion.div
-      variants={fadeUp}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ delay }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 export default function Home() {
-  const trending = sampleProducts.slice(0, 4);
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const spotlight = sampleProducts[0];
+
+  function handleSubscribe(event) {
+    event.preventDefault();
+    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) return;
+    setSubscribed(true);
+    setEmail("");
+  }
 
   return (
     <PageTransition>
-      <section className="relative min-h-[calc(100vh-5rem)] overflow-hidden">
-        <motion.div
-          aria-hidden="true"
-          animate={{ backgroundPosition: ["0% 0%", "100% 60%", "0% 0%"] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-          className="absolute inset-0 bg-[length:180%_180%] bg-[radial-gradient(circle_at_10%_20%,rgba(99,102,241,0.34),transparent_28%),radial-gradient(circle_at_85%_12%,rgba(236,72,153,0.22),transparent_26%),radial-gradient(circle_at_50%_90%,rgba(20,184,166,0.20),transparent_30%)]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-mist/75 to-mist dark:from-slate-950/30 dark:via-slate-950/80 dark:to-slate-950" />
+      {/* ── HERO: Full-bleed editorial image, type as design element ── */}
+      {/* One orchestrated entrance — not scattered fade-ins per element */}
+      <section className="relative overflow-hidden">
+        {/* Full-bleed image */}
+        <div className="relative h-[70vh] min-h-[520px] max-h-[780px]">
+          <img
+            src="https://images.unsplash.com/photo-1511385348-a52b4a160dc2?auto=format&fit=crop&w=1600&q=90"
+            alt="Curated desk setup — precision audio, ergonomic tools, and essentials"
+            className="absolute inset-0 h-full w-full object-cover"
+            fetchpriority="high"
+          />
+          {/* Gradient overlay — left side dark for type legibility */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#06060A]/90 via-[#06060A]/50 to-transparent" />
+          {/* Bottom fade */}
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--bg-canvas)] to-transparent" />
 
-        <div className="container-pad relative grid min-h-[calc(100vh-5rem)] items-center gap-12 py-14 lg:grid-cols-[1fr_0.92fr]">
-          <div className="max-w-3xl">
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 rounded-full border bg-white/75 px-4 py-2 text-sm font-black text-brand-700 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/10 dark:text-brand-100"
-            >
-              <Sparkles size={16} /> Premium drops, smoother checkout
-            </motion.p>
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08 }}
-              className="mt-6 text-5xl font-black tracking-tight text-slate-950 dark:text-white sm:text-6xl lg:text-7xl"
-            >
-              Upgrade Your Everyday Lifestyle
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.16 }}
-              className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300"
-            >
-              Shop premium electronics, fashion, fitness gear, gaming essentials, home gadgets, and accessories in one responsive NovaMart experience.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.24 }}
-              className="mt-8 flex flex-wrap gap-4"
-            >
-              <Button as={Link} to="/products">
-                Shop Now <ArrowRight size={18} />
-              </Button>
-              <Button as="a" href="#deals" variant="secondary">
-                Explore Deals <Zap size={18} />
-              </Button>
-            </motion.div>
-          </div>
+          {/* Type overlay — the type IS the design, not just content delivery */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 flex flex-col justify-center"
+          >
+            <div className="container-pad">
+              <p className="mb-4 text-xs font-medium tracking-[0.18em] text-white/50 uppercase">
+                NovaMart — 2026 Collection
+              </p>
+              <h1 className="max-w-[14ch] font-display text-5xl font-bold leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">
+                Objects worth owning.
+              </h1>
+              <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65 sm:text-base">
+                Precision audio, workspace tools, kitchen craft, and everyday carry — curated for quality, not volume.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button as={Link} to="/products" className="min-h-12 px-7 bg-white text-[#06060A] hover:bg-white/90 shadow-none border-0">
+                  Browse catalog <ArrowRight size={16} />
+                </Button>
+                <Button as="a" href="#deals" variant="secondary" className="min-h-12 px-7 border-white/25 text-white hover:bg-white/10 bg-transparent">
+                  Flash deals
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
 
-          <div className="relative min-h-[520px]">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, rotate: -2 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ delay: 0.18, duration: 0.7 }}
-              className="glass-panel absolute inset-x-6 top-6 rounded-[2.5rem] p-4 sm:inset-x-14"
-            >
-              <img
-                src="https://images.unsplash.com/photo-1511385348-a52b4a160dc2?auto=format&fit=crop&w=1100&q=85"
-                alt="NovaMart lifestyle products"
-                className="aspect-[4/4.8] w-full rounded-[2rem] object-cover"
-              />
-            </motion.div>
-
-            {floatingCards.map((card, index) => (
-              <motion.div
-                key={card.name}
-                initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                animate={{ opacity: 1, y: [0, -12, 0], scale: 1 }}
-                transition={{
-                  opacity: { delay: 0.32 + index * 0.12 },
-                  scale: { delay: 0.32 + index * 0.12 },
-                  y: { duration: 4 + index, repeat: Infinity, ease: "easeInOut" },
-                }}
-                className={`glass-panel absolute w-48 rounded-[1.5rem] p-3 ${card.className}`}
-              >
-                <div className="flex items-center gap-3">
-                  <img src={card.image} alt={card.name} className="h-14 w-14 rounded-2xl object-cover" />
-                  <div>
-                    <p className="line-clamp-1 text-sm font-black">{card.name}</p>
-                    <p className="text-sm font-bold text-brand-600 dark:text-brand-100">{formatCurrency(card.price)}</p>
-                  </div>
-                </div>
-              </motion.div>
+        {/* Stats strip — below image, anchored to canvas color */}
+        <div className="container-pad">
+          <div className="relative -mt-px grid grid-cols-3 divide-x border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:w-fit sm:rounded-b-2xl sm:shadow-soft">
+            {[
+              { n: "60+", label: "Vetted products" },
+              { n: "30 days", label: "Free returns" },
+              { n: "৳250+", label: "Free delivery" },
+            ].map(({ n, label }) => (
+              <div key={label} className="px-6 py-4 sm:px-8">
+                <p className="font-display text-lg font-bold tabular-nums text-[var(--text-primary)]">{n}</p>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{label}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="container-pad py-16">
-        <Reveal>
-          <SectionHeader eyebrow="Categories" title="Featured Categories" text="Browse focused shopping lanes built for fast discovery." />
-        </Reveal>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category, index) => (
-            <Reveal key={category.title} delay={index * 0.04}>
-              <Link
-                to={`/products?category=${encodeURIComponent(category.title)}`}
-                className="group glass-panel flex items-center gap-5 rounded-[1.75rem] p-6 transition hover:-translate-y-1 hover:shadow-premium"
-              >
-                <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-gradient-to-br ${category.gradient} text-white shadow-glow`}>
-                  <category.icon size={28} />
-                </span>
-                <div>
-                  <h3 className="text-xl font-black">{category.title}</h3>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">Explore latest arrivals</p>
-                </div>
-                <ArrowRight className="ml-auto opacity-0 transition group-hover:translate-x-1 group-hover:opacity-100" size={20} />
-              </Link>
-            </Reveal>
+      {/* Categories Grid */}
+      <section className="container-pad py-14 sm:py-16">
+        <SectionHeader
+          title="Shop by category"
+          action={
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+            >
+              View all <ArrowRight size={14} />
+            </Link>
+          }
+        />
+
+        {/* Category grid — icon + name, no identical-card SaaS treatment.
+            Desktop: 5-col; each tile is minimal, border on hover only */}
+        <div className="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {categories.map((category) => (
+            <Link
+              key={category.title}
+              to={`/products?category=${encodeURIComponent(category.title)}`}
+              className="group flex items-center gap-3 rounded-xl border border-transparent px-4 py-3.5 transition duration-150 hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:shadow-soft lg:flex-col lg:items-start lg:gap-3 lg:py-5"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[var(--bg-subtle)] text-[var(--text-primary)] transition duration-150 group-hover:bg-brand-600 group-hover:text-white dark:group-hover:bg-brand-500">
+                <category.icon size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                  {category.title}
+                </h3>
+                <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                  {category.count}
+                </p>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      <Reveal>
-        <RecommendedShelf />
-      </Reveal>
+      {/* Personalized Recommendation Shelf */}
+      <RecommendedShelf />
 
-      <section className="container-pad py-16">
-        <Reveal>
-          <SectionHeader eyebrow="Benefits" title="Why Choose NovaMart" text="Everything tuned for confidence, speed, and premium shopping feel." />
-        </Reveal>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {reasons.map((reason, index) => (
-            <Reveal key={reason.title} delay={index * 0.04}>
-              <div className="glass-panel h-full rounded-[1.75rem] p-6 transition hover:-translate-y-1 hover:shadow-premium">
-                <div className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-950 text-white dark:bg-white dark:text-slate-950">
-                  <reason.icon size={24} />
-                </div>
-                <h3 className="mt-5 text-xl font-black">{reason.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{reason.text}</p>
+      {/* Architectural Value Grid */}
+      <section className="container-pad py-8 sm:py-12">
+        <div className="surface-card grid divide-y overflow-hidden rounded-2xl md:grid-cols-2 md:divide-x md:divide-y-0 lg:grid-cols-4">
+          {reasons.map((reason) => (
+            <div key={reason.title} className="p-6 sm:p-7">
+              <div className="grid h-11 w-11 place-items-center rounded-xl bg-subtle text-slate-900 dark:text-white">
+                <reason.icon size={20} />
               </div>
-            </Reveal>
+              <h3 className="mt-4 font-display text-lg font-bold text-slate-950 dark:text-white">
+                {reason.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                {reason.text}
+              </p>
+            </div>
           ))}
         </div>
       </section>
 
-      <section id="deals" className="container-pad py-16">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-r from-slate-950 via-brand-700 to-fuchsia-600 p-8 text-white shadow-premium md:p-10">
-            <motion.div
-              aria-hidden="true"
-              animate={{ x: ["-20%", "20%", "-20%"] }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute inset-y-0 left-0 w-2/3 bg-white/10 blur-3xl"
-            />
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-              <div>
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-black">
-                  <Timer size={16} /> Flash Sale
-                </p>
-                <h2 className="mt-5 text-3xl font-black sm:text-5xl">Save up to 45% before midnight</h2>
-                <p className="mt-4 max-w-2xl text-white/75">
-                  Limited-time deals on customer favorites.
-                </p>
+      {/* Flash Sale Banner */}
+      <section id="deals" className="container-pad py-10 sm:py-14">
+        {/* Deep ink background — not tinted-near-black (#111317) which is an AI tell.
+            Using a genuine dark navy that reads as a deliberate brand choice. */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#060818] p-7 text-white sm:p-10 lg:p-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/15 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 bottom-0 h-48 w-48 rounded-full bg-ember-500/10 blur-3xl"
+          />
+          <div className="relative grid items-center gap-8 lg:grid-cols-[1.1fr_auto]">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ember-500 px-3 py-1 text-xs font-bold text-white">
+                <Timer size={14} /> Limited Flash Event
+              </span>
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                Save up to 45% before midnight.
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                Seasonal markdowns across flagship audio, mechanical peripherals, and smart home essentials.
+              </p>
+              <div className="mt-6">
+                <Button as={Link} to="/products?sort=price_asc" variant="ember">
+                  Explore Marked-Down Items <ArrowRight size={16} />
+                </Button>
               </div>
-              <FlashSaleCountdown />
             </div>
+            <FlashSaleCountdown />
           </div>
-        </Reveal>
+        </div>
       </section>
 
-      <section className="container-pad py-16">
-        <Reveal>
-          <div className="glass-panel mx-auto max-w-4xl rounded-[2.25rem] p-8 text-center md:p-10">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand-600 text-white">
-              <Mail size={28} />
+      {/* Newsletter Strip */}
+      <section className="container-pad py-10 pb-16 sm:py-14">
+        <div className="surface-card grid items-center gap-6 rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-brand-600 dark:text-brand-300">
+              <Mail size={15} /> Weekly Dispatch
             </div>
-            <h2 className="mt-6 text-3xl font-black">Join NovaMart newsletter</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-300">Get product drops, flash sale alerts, and shopping inspiration in your inbox.</p>
-            <form className="mx-auto mt-7 flex max-w-xl flex-col gap-3 sm:flex-row">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="min-h-14 flex-1 rounded-2xl border bg-white px-5 outline-none transition focus:border-brand-500 dark:border-white/10 dark:bg-slate-950"
-              />
-              <Button type="submit" className="min-h-14">Subscribe</Button>
-            </form>
+            <h2 className="mt-2 font-display text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">
+              Early access to new hardware drops.
+            </h2>
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Restock alerts, private bundle pricing, and seasonal lookbooks—never spam.
+            </p>
           </div>
-        </Reveal>
+
+          <div>
+            {subscribed ? (
+              <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200">
+                <CheckCircle2 size={20} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span>You are on the list. Watch your inbox for our next curated drop.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleSubscribe} className="flex flex-col gap-3 sm:flex-row">
+                <label className="sr-only" htmlFor="newsletter-email">
+                  Email address
+                </label>
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@domain.com"
+                  className="h-12 flex-1 rounded-xl border bg-canvas px-4 text-sm text-slate-950 outline-none transition focus:border-brand-500 dark:text-white"
+                />
+                <Button type="submit" className="h-12 shrink-0 px-6">
+                  Subscribe
+                </Button>
+              </form>
+            )}
+          </div>
+        </div>
       </section>
     </PageTransition>
   );

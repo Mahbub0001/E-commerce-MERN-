@@ -18,61 +18,84 @@ export default function Wishlist() {
 
   return (
     <PageTransition>
-      <section className="container-pad py-12">
-        <h1 className="mb-8 text-4xl font-black">Wishlist</h1>
+      <section className="container-pad py-10 pb-16 sm:py-12">
+        <div className="mb-8 border-b pb-5">
+          <h1 className="font-display text-3xl font-bold text-slate-950 dark:text-white sm:text-4xl">
+            Wishlist
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-500 tabular-nums">
+            {items.length} saved {items.length === 1 ? "item" : "items"}
+          </p>
+        </div>
+
         {items.length === 0 ? (
-          <div className="glass-panel mx-auto max-w-2xl rounded-[2rem] p-10 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300">
-              <Heart size={30} />
+          <div className="surface-card mx-auto max-w-xl rounded-3xl p-10 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+              <Heart size={26} />
             </div>
-            <h2 className="mt-6 text-3xl font-black">Wishlist is empty</h2>
-            <p className="mt-3 text-slate-600 dark:text-slate-300">Tap heart on products to save favorites for later.</p>
+            <h2 className="mt-5 font-display text-2xl font-bold text-slate-950 dark:text-white">
+              Your wishlist is empty
+            </h2>
+            <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400">
+              Save favorite items while browsing to compare or move to cart anytime.
+            </p>
             <Button as={Link} to="/products" className="mt-6">
-              Continue shopping
+              Browse catalog
             </Button>
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence>
-              {items.map((product, index) => (
+              {items.map((product) => (
                 <motion.article
                   key={product._id}
                   layout
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.95 }}
-                  transition={{ duration: 0.3, delay: index * 0.03 }}
-                  className="glass-panel overflow-hidden rounded-[1.6rem]"
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.2 }}
+                  className="surface-card flex flex-col overflow-hidden rounded-2xl"
                 >
-                  <div className="group relative overflow-hidden">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="h-56 w-full object-cover transition duration-500 group-hover:scale-110"
-                    />
-                    <motion.button
+                  <div className="group relative aspect-[4/3] overflow-hidden bg-subtle">
+                    <Link to={`/products/${product._id}`} className="block h-full w-full">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    </Link>
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.85 }}
-                      whileHover={{ scale: 1.08 }}
                       onClick={() => toggleWishlist(product)}
-                      className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-rose-500 shadow-md"
-                      aria-label="Remove from wishlist"
+                      className="absolute right-3 top-3 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-rose-500 bg-rose-500 text-white shadow-sm transition hover:bg-rose-600"
+                      aria-label={`Remove ${product.name} from wishlist`}
                     >
-                      <Heart size={18} fill="currentColor" />
-                    </motion.button>
+                      <Heart size={16} fill="currentColor" />
+                    </button>
                   </div>
-                  <div className="p-5">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">{product.category}</p>
-                    <h3 className="mt-2 text-xl font-black">{product.name}</h3>
-                    <p className="mt-1 text-sm text-slate-500">{product.brand}</p>
-                    <p className="mt-4 text-2xl font-black">{formatCurrency(product.price)}</p>
-                    <div className="mt-4 grid gap-2">
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {product.category}
+                      {product.brand ? ` · ${product.brand}` : ""}
+                    </p>
+                    <Link
+                      to={`/products/${product._id}`}
+                      className="mt-1.5 font-display text-lg font-bold text-slate-950 transition hover:text-brand-600 dark:text-white dark:hover:text-brand-300"
+                    >
+                      {product.name}
+                    </Link>
+                    <p className="mt-3 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
+                      {formatCurrency(product.price)}
+                    </p>
+
+                    <div className="mt-auto grid gap-2 pt-5 sm:grid-cols-2">
                       <Button className="w-full justify-center" onClick={() => moveToCart(product)}>
-                        <ShoppingCart size={16} /> Move to cart
+                        <ShoppingCart size={15} /> Move to cart
                       </Button>
                       <Button
-                        variant="ghost"
-                        className="w-full justify-center border border-slate-300 bg-white/75 dark:border-slate-700 dark:bg-slate-900/50"
+                        variant="secondary"
+                        className="w-full justify-center"
                         onClick={() => toggleWishlist(product)}
                       >
                         Remove

@@ -61,7 +61,9 @@ const fillerWords = new Set([
 ]);
 
 function getUsableProducts(products) {
-  const usable = products.filter((product) => Number(product.price) > 0 && Number(product.stock ?? product.countInStock ?? 1) > 0);
+  const usable = products.filter(
+    (product) => Number(product.price) > 0 && Number(product.stock ?? product.countInStock ?? 1) > 0
+  );
   return usable.length ? usable : products.filter((product) => Number(product.price) > 0);
 }
 
@@ -100,7 +102,16 @@ function productScore(product, query, maxPrice, matchedCategory) {
   const stockScore = Number(product.stock ?? product.countInStock ?? 0) > 0 ? 4 : -20;
   const catalogQualityScore = product.category === "General" ? -35 : 8;
 
-  return textScore + categoryScore + budgetScore + ratingScore + reviewScore + discountScore + stockScore + catalogQualityScore;
+  return (
+    textScore +
+    categoryScore +
+    budgetScore +
+    ratingScore +
+    reviewScore +
+    discountScore +
+    stockScore +
+    catalogQualityScore
+  );
 }
 
 function extractBudget(text) {
@@ -137,7 +148,10 @@ function getRecommendationText(picks, budget, matchedCategory) {
   const scope = matchedCategory ? `${matchedCategory.toLowerCase()} ` : "";
   const budgetText = budget ? ` within ${formatCurrency(budget)}` : "";
   const reason = lead.rating > 0 ? `${lead.rating} stars` : "best available value";
-  return `I found ${scope}picks${budgetText}. Start with ${lead.name}: ${formatCurrency(lead.price)}, ${reason}. ${summarizePicks(picks, budget)}`;
+  return `I found ${scope}picks${budgetText}. Start with ${lead.name}: ${formatCurrency(lead.price)}, ${reason}. ${summarizePicks(
+    picks,
+    budget
+  )}`;
 }
 
 function getAuthorityReply(text) {
@@ -145,7 +159,8 @@ function getAuthorityReply(text) {
   const asksOwner =
     /(who|what).*(discover|invented|made|created|built|developed|owner|authority|founder)/i.test(lower) ||
     /(owner|creator|developer|founder|authority).*(bot|website|site|novabot|nova mart|novamart)/i.test(lower);
-  const asksSiteName = /(what|which).*(name).*(website|site|shop|store)/i.test(lower) || /(website|site).*(name)/i.test(lower);
+  const asksSiteName =
+    /(what|which).*(name).*(website|site|shop|store)/i.test(lower) || /(website|site).*(name)/i.test(lower);
 
   if (asksOwner) {
     return {
@@ -156,7 +171,7 @@ function getAuthorityReply(text) {
 
   if (asksSiteName) {
     return {
-      text: "The website name is Nova Mart.",
+      text: "The website name is NovaMart.",
       products: [],
     };
   }
@@ -166,33 +181,43 @@ function getAuthorityReply(text) {
 
 function ProductMiniCard({ product, onAddToCart }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-slate-950">
+    <div className="overflow-hidden rounded-xl border bg-surface shadow-sm">
       <div className="flex gap-3 p-3">
-        <img src={product.image} alt={product.name} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+        <img
+          src={product.image}
+          alt={product.name}
+          className="h-16 w-16 shrink-0 rounded-lg object-cover"
+        />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-1 text-sm font-black text-slate-950 dark:text-white">{product.name}</p>
-          <p className="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{product.category}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-base font-black text-brand-600 dark:text-brand-100">{formatCurrency(product.price)}</span>
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-500">
-              <Star size={13} fill="currentColor" /> {product.rating}
+          <p className="line-clamp-1 font-display text-sm font-bold text-slate-950 dark:text-white">
+            {product.name}
+          </p>
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            {product.category}
+          </p>
+          <div className="mt-1.5 flex items-center gap-2">
+            <span className="text-sm font-bold text-brand-600 tabular-nums dark:text-brand-300">
+              {formatCurrency(product.price)}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-500 tabular-nums">
+              <Star size={12} fill="currentColor" /> {product.rating}
             </span>
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 border-t border-slate-100 dark:border-white/10">
+      <div className="grid grid-cols-2 border-t text-xs font-bold">
         <Link
           to={`/products/${product._id}`}
-          className="inline-flex items-center justify-center gap-1 px-3 py-2.5 text-xs font-black text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/5"
+          className="inline-flex h-9 items-center justify-center gap-1 text-slate-700 transition hover:bg-subtle dark:text-slate-200"
         >
-          View <ChevronRight size={14} />
+          View <ChevronRight size={13} />
         </Link>
         <button
           type="button"
           onClick={() => onAddToCart(product)}
-          className="inline-flex items-center justify-center gap-1 border-l border-slate-100 px-3 py-2.5 text-xs font-black text-brand-700 transition hover:bg-brand-50 dark:border-white/10 dark:text-brand-100 dark:hover:bg-white/5"
+          className="inline-flex h-9 cursor-pointer items-center justify-center gap-1 border-l text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/15"
         >
-          <ShoppingCart size={14} /> Add
+          <ShoppingCart size={13} /> Add
         </button>
       </div>
     </div>
@@ -201,27 +226,27 @@ function ProductMiniCard({ product, onAddToCart }) {
 
 function TicketMiniCard({ ticket }) {
   return (
-    <div className="mt-3 overflow-hidden rounded-2xl border border-emerald-500/20 bg-emerald-50/70 p-3.5 text-slate-800 shadow-sm dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-100">
+    <div className="mt-3 overflow-hidden rounded-xl border border-emerald-500/25 bg-emerald-50/70 p-3.5 text-slate-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-100">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-xl bg-emerald-600 text-white shadow-sm">
-            <LifeBuoy size={15} />
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-600 text-white">
+            <LifeBuoy size={14} />
           </span>
           <div>
-            <span className="text-xs font-black tracking-wide text-emerald-800 dark:text-emerald-200">
+            <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
               Support Ticket #{ticket.ticketId}
             </span>
-            <p className="text-[11px] font-semibold text-emerald-700/80 dark:text-emerald-300/80">
+            <p className="text-[11px] font-medium text-emerald-700/80 dark:text-emerald-300/80">
               Category: {ticket.category}
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-emerald-600/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300">
+        <span className="rounded-full bg-emerald-600/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300">
           {ticket.status || "Open"}
         </span>
       </div>
-      <p className="mt-2 text-xs font-medium text-emerald-900/80 dark:text-emerald-200/80">
-        Our customer support team has been notified. You can track this ticket with support ID <strong className="font-bold">{ticket.ticketId}</strong>.
+      <p className="mt-2 text-xs text-emerald-900/80 dark:text-emerald-200/80">
+        Support ID <strong className="font-bold">{ticket.ticketId}</strong> has been assigned to our care team.
       </p>
     </div>
   );
@@ -230,34 +255,34 @@ function TicketMiniCard({ ticket }) {
 function OrderMiniCard({ order }) {
   const shortId = order._id?.toString().slice(-8).toUpperCase() || order._id;
   return (
-    <div className="mt-3 overflow-hidden rounded-2xl border border-sky-500/20 bg-sky-50/70 p-3.5 text-slate-800 shadow-sm dark:border-sky-500/30 dark:bg-sky-950/40 dark:text-sky-100">
+    <div className="mt-3 overflow-hidden rounded-xl border border-sky-500/25 bg-sky-50/70 p-3.5 text-slate-800 dark:border-sky-500/30 dark:bg-sky-950/40 dark:text-sky-100">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-xl bg-sky-600 text-white shadow-sm">
-            <Package size={15} />
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-sky-600 text-white">
+            <Package size={14} />
           </span>
           <div>
-            <span className="text-xs font-black tracking-wide text-sky-900 dark:text-sky-200">
+            <span className="text-xs font-bold text-sky-900 dark:text-sky-200">
               Order #{shortId}
             </span>
-            <p className="text-[11px] font-semibold text-sky-700/80 dark:text-sky-300/80">
+            <p className="text-[11px] font-medium text-sky-700/80 tabular-nums dark:text-sky-300/80">
               Total: {formatCurrency(order.totalPrice || 0)}
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-sky-600/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-sky-700 dark:bg-sky-400/20 dark:text-sky-300">
+        <span className="rounded-full bg-sky-600/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-sky-700 dark:bg-sky-400/20 dark:text-sky-300">
           {order.status || "Processing"}
         </span>
       </div>
       <div className="mt-2.5 flex items-center justify-between">
         <span className="text-[11px] text-sky-800/80 dark:text-sky-200/80">
-          Track shipment in your profile
+          Track real-time shipment
         </span>
         <Link
           to={`/orders/${order._id}`}
-          className="inline-flex items-center gap-1 text-xs font-black text-sky-700 hover:underline dark:text-sky-300"
+          className="inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:underline dark:text-sky-300"
         >
-          View Details <ChevronRight size={13} />
+          Details <ChevronRight size={13} />
         </Link>
       </div>
     </div>
@@ -266,13 +291,13 @@ function OrderMiniCard({ order }) {
 
 function TypingDots() {
   return (
-    <div className="flex items-center gap-1 rounded-2xl bg-slate-100 px-3 py-2 dark:bg-white/10">
+    <div className="flex items-center gap-1 rounded-xl border bg-surface px-3 py-2.5">
       {[0, 1, 2].map((index) => (
         <motion.span
           key={index}
           animate={{ opacity: [0.35, 1, 0.35], y: [0, -2, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, delay: index * 0.12 }}
-          className="h-1.5 w-1.5 rounded-full bg-slate-500 dark:bg-slate-300"
+          className="h-1.5 w-1.5 rounded-full bg-slate-500 dark:bg-slate-400"
         />
       ))}
     </div>
@@ -289,7 +314,7 @@ export default function ProductAssistant() {
     {
       id: "welcome",
       role: "bot",
-      text: "Hi, I am NovaBot, your intelligent Shopping & Store Agent! I can recommend products, help find gifts, answer questions about shipping/returns, track your orders, or log support complaints.",
+      text: "Hi, I'm NovaBot — your store & shopping assistant. Ask for product recommendations, shipping info, order status, or support.",
       products: sortByValue(sampleProducts.map(normalizeProduct)).slice(0, 2),
     },
   ]);
@@ -309,7 +334,6 @@ export default function ProductAssistant() {
 
   useEffect(() => {
     let active = true;
-
     async function loadCatalog() {
       try {
         const { data } = await api.get("/api/products", {
@@ -321,7 +345,6 @@ export default function ProductAssistant() {
         if (active) setCatalog(sampleProducts.map(normalizeProduct));
       }
     }
-
     loadCatalog();
     return () => {
       active = false;
@@ -350,14 +373,15 @@ export default function ProductAssistant() {
     const usableCatalog = catalogFacts.usableCatalog;
     const recommendationPool = getRecommendationPool(usableCatalog);
     const wantsFree = /\b(free|zero|0)\b/i.test(text);
-    const wantsRecommendation = /(suggest|recommend|need|want|looking|best|good|pick|option|buy|for|under|below|budget)/i.test(text);
+    const wantsRecommendation =
+      /(suggest|recommend|need|want|looking|best|good|pick|option|buy|for|under|below|budget)/i.test(text);
     const wantsCheapest = /(lowest|cheapest|low price|least expensive)/i.test(text);
 
     if (authorityReply) return authorityReply;
 
     if (!usableCatalog.length && !wantsFree) {
       return {
-        text: "I can see catalog items, but none have valid price and stock yet. Add real prices in admin products, then I can recommend properly.",
+        text: "Catalog items are loading or currently have no valid stock.",
         products: [],
       };
     }
@@ -366,7 +390,7 @@ export default function ProductAssistant() {
       const freeProducts = catalog.filter((product) => Number(product.price) === 0).slice(0, 3);
       return {
         text: freeProducts.length
-          ? `Free products found: ${freeProducts.map((product) => product.name).join(", ")}. Check details before ordering because zero price may be admin test data.`
+          ? `Free products found: ${freeProducts.map((product) => product.name).join(", ")}.`
           : "No free products found.",
         products: freeProducts,
       };
@@ -374,14 +398,18 @@ export default function ProductAssistant() {
 
     if (wantsCheapest && !wantsRecommendation && catalogFacts.cheapest) {
       return {
-        text: `${catalogFacts.cheapest.name} is lowest valid-price product here at ${formatCurrency(catalogFacts.cheapest.price)}. It is cheapest among products with real price and stock.`,
+        text: `${catalogFacts.cheapest.name} is our lowest-priced in-stock product at ${formatCurrency(
+          catalogFacts.cheapest.price
+        )}.`,
         products: [catalogFacts.cheapest],
       };
     }
 
     if (/(highest|expensive|premium|costliest)/i.test(text) && catalogFacts.highest) {
       return {
-        text: `${catalogFacts.highest.name} is premium-priced pick at ${formatCurrency(catalogFacts.highest.price)}. Good when performance matters more than budget.`,
+        text: `${catalogFacts.highest.name} is our flagship premium pick at ${formatCurrency(
+          catalogFacts.highest.price
+        )}.`,
         products: [catalogFacts.highest],
       };
     }
@@ -389,14 +417,14 @@ export default function ProductAssistant() {
     if (/(best rated|top rated|rating|reviews|popular)/i.test(text) && catalogFacts.bestRated) {
       const picks = sortByValue(recommendationPool).slice(0, 3);
       return {
-        text: `${picks[0].name} is strongest rated retail pick with ${picks[0].rating} stars and ${picks[0].reviews} reviews.`,
+        text: `${picks[0].name} leads our customer ratings at ${picks[0].rating} stars (${picks[0].reviews} reviews).`,
         products: picks,
       };
     }
 
     if (/(category|categories|what.*sell|available)/i.test(text) && !wantsRecommendation) {
       return {
-        text: `NovaMart carries ${catalogFacts.categories.join(", ")}. Tell me use case or budget and I will narrow it down.`,
+        text: `NovaMart stocks ${catalogFacts.categories.join(", ")}. Share a use case or budget and I'll narrow it down.`,
         products: sortByValue(usableCatalog).slice(0, 3),
       };
     }
@@ -408,7 +436,9 @@ export default function ProductAssistant() {
     if (budget && candidates.length === 0) {
       const nearest = [...recommendationPool].sort((a, b) => a.price - b.price).slice(0, 3);
       return {
-        text: `I found no valid products under ${formatCurrency(budget)}. Closest lower-price options start at ${formatCurrency(nearest[0]?.price)}.`,
+        text: `No in-stock products found under ${formatCurrency(budget)}. Closest options start at ${formatCurrency(
+          nearest[0]?.price
+        )}.`,
         products: nearest,
       };
     }
@@ -431,8 +461,8 @@ export default function ProductAssistant() {
 
     return {
       text: lead
-        ? `I would start with ${lead.name}. It matches your need, costs ${formatCurrency(lead.price)}, and has ${lead.rating} stars. I added a few alternatives too.`
-        : "I could not find exact match. Try asking by product type, budget, or category.",
+        ? `I'd start with ${lead.name} at ${formatCurrency(lead.price)} (${lead.rating} stars). Here are top related picks:`
+        : "Try asking by product type, budget, or category.",
       products: picks,
     };
   }
@@ -473,7 +503,6 @@ export default function ProductAssistant() {
       }
       throw new Error("Assistant API response invalid");
     } catch {
-      // Graceful offline or local fallback
       const reply = buildReply(cleanText);
       setMessages((current) => [
         ...current,
@@ -502,44 +531,43 @@ export default function ProductAssistant() {
       <AnimatePresence>
         {open && (
           <motion.section
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.96 }}
-            transition={{ type: "spring", damping: 24, stiffness: 260 }}
-            className="mb-4 flex h-[min(680px,calc(100vh-7rem))] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[1.75rem] border border-white/70 bg-white/95 shadow-premium backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/95 sm:w-[410px]"
+            exit={{ opacity: 0, y: 14, scale: 0.96 }}
+            transition={{ duration: 0.2 }}
+            className="surface-card mb-3 flex h-[min(660px,calc(100vh-7.5rem))] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl shadow-premium sm:w-[400px]"
+            aria-label="NovaBot Shopping Assistant"
           >
-            <div className="bg-slate-950 p-4 text-white dark:bg-white dark:text-slate-950">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-brand-700 shadow-glow dark:bg-slate-950 dark:text-brand-100">
-                    <Bot size={22} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-base font-black">NovaBot</p>
-                    <p className="line-clamp-1 text-xs font-semibold text-white/70 dark:text-slate-400">
-                      Autonomous AI Shopping & Store Agent
-                    </p>
-                  </div>
+            <div className="flex items-center justify-between gap-3 border-b bg-[#111317] px-4 py-3.5 text-white dark:bg-[#181B22]">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
+                  <Bot size={20} />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="rounded-full bg-white/10 p-2 transition hover:bg-white/20 dark:bg-slate-950/10 dark:hover:bg-slate-950/20"
-                  aria-label="Close chat"
-                >
-                  <Minus size={18} />
-                </button>
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-bold text-white">NovaBot</p>
+                  <p className="line-clamp-1 text-xs text-slate-300">
+                    Shopping & Store Agent
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
+                aria-label="Minimize NovaBot"
+              >
+                <Minus size={17} />
+              </button>
             </div>
 
-            <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3 dark:border-white/10 dark:bg-slate-950/45">
-              <div className="flex gap-2 overflow-x-auto pb-1">
+            <div className="border-b bg-subtle/70 px-3.5 py-2.5">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto">
                 {starterPrompts.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
                     onClick={() => sendMessage(prompt)}
-                    className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200"
+                    className="shrink-0 cursor-pointer rounded-full border bg-surface px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-500 hover:text-brand-600 dark:text-slate-200 dark:hover:text-brand-300"
                   >
                     {prompt}
                   </button>
@@ -547,51 +575,66 @@ export default function ProductAssistant() {
               </div>
             </div>
 
-            <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-mist/70 p-4 dark:bg-slate-950/70">
+            <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-canvas/70 p-4">
               {messages.map((message) => (
-                <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`group/message relative max-w-[88%] ${message.role === "user" ? "items-end" : "items-start"}`}>
+                <div
+                  key={message.id}
+                  className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className={`group/message relative max-w-[88%] ${
+                      message.role === "user" ? "items-end" : "items-start"
+                    }`}
+                  >
                     {message.id !== "welcome" && (
                       <button
                         type="button"
                         onClick={() => deleteMessage(message.id)}
-                        className={`absolute top-1 z-10 grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-white/95 text-slate-500 opacity-0 shadow-lg backdrop-blur transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 group-hover/message:opacity-100 dark:border-white/10 dark:bg-slate-900/95 dark:text-slate-300 dark:hover:bg-rose-500/15 ${
-                          message.role === "user" ? "left-1" : "right-1"
+                        className={`absolute -top-2 z-10 grid h-6 w-6 place-items-center rounded-full border bg-surface text-slate-500 opacity-0 shadow-sm transition hover:text-rose-600 focus:opacity-100 group-hover/message:opacity-100 ${
+                          message.role === "user" ? "-left-2" : "-right-2"
                         }`}
-                        aria-label="Delete chat message"
+                        aria-label="Delete message"
                       >
-                        <X size={14} />
+                        <X size={12} />
                       </button>
                     )}
+
                     <div
-                      className={`rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm ${
+                      className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                         message.role === "user"
-                          ? "bg-brand-600 text-white"
-                          : "border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200"
+                          ? "bg-brand-600 text-white dark:bg-brand-500"
+                          : "border bg-surface text-slate-800 dark:text-slate-200"
                       }`}
                     >
                       {message.text}
                     </div>
+
                     {message.products?.length > 0 && (
-                      <div className="mt-3 grid gap-2">
+                      <div className="mt-2.5 grid gap-2">
                         {message.products.map((product) => (
-                          <ProductMiniCard key={`${message.id}-${product._id}`} product={product} onAddToCart={addToCart} />
+                          <ProductMiniCard
+                            key={`${message.id}-${product._id}`}
+                            product={product}
+                            onAddToCart={addToCart}
+                          />
                         ))}
                       </div>
                     )}
+
                     {message.tips?.length > 0 && (
-                      <div className="mt-2.5 rounded-2xl border border-amber-500/20 bg-amber-50/70 p-3 text-xs text-amber-900 shadow-sm dark:border-amber-400/20 dark:bg-amber-950/40 dark:text-amber-200">
-                        <div className="flex items-center gap-1.5 font-black text-amber-800 dark:text-amber-300">
+                      <div className="mt-2.5 rounded-xl border border-amber-500/25 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-400/25 dark:bg-amber-950/35 dark:text-amber-200">
+                        <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
                           <Sparkles size={13} />
-                          <span>Nova Shopping Tip</span>
+                          <span>Shopping Tip</span>
                         </div>
-                        <ul className="mt-1 space-y-1 pl-4 list-disc font-medium text-amber-900/90 dark:text-amber-200/90">
+                        <ul className="mt-1 list-disc space-y-1 pl-4">
                           {message.tips.map((tip, idx) => (
                             <li key={idx}>{tip}</li>
                           ))}
                         </ul>
                       </div>
                     )}
+
                     {message.ticket && <TicketMiniCard ticket={message.ticket} />}
                     {message.order && <OrderMiniCard order={message.order} />}
                   </div>
@@ -609,23 +652,24 @@ export default function ProductAssistant() {
                 event.preventDefault();
                 sendMessage();
               }}
-              className="border-t border-slate-100 bg-white p-3 dark:border-white/10 dark:bg-slate-900"
+              className="border-t bg-surface p-3"
             >
-              <label className="flex min-h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 focus-within:border-brand-400 dark:border-white/10 dark:bg-slate-950">
-                <Search size={17} className="shrink-0 text-slate-400" />
+              <label className="flex min-h-11 items-center gap-2 rounded-xl border bg-canvas px-3 focus-within:border-brand-500">
+                <Search size={16} className="shrink-0 text-slate-400" />
                 <input
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
-                  placeholder="Ask: best laptop under 1200"
-                  className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-slate-400"
+                  placeholder="Ask: gift under $200, return policy..."
+                  aria-label="Message NovaBot"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white"
                 />
                 <button
                   type="submit"
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-950 text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-slate-950 dark:hover:bg-brand-100"
+                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg bg-brand-600 text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-brand-500"
                   disabled={!input.trim() || loading}
                   aria-label="Send message"
                 >
-                  <Send size={16} />
+                  <Send size={15} />
                 </button>
               </label>
             </form>
@@ -636,28 +680,18 @@ export default function ProductAssistant() {
       <motion.button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        whileHover={{ y: -3, scale: 1.02 }}
+        whileHover={{ y: -2 }}
         whileTap={{ scale: 0.96 }}
-        className="group relative ml-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-950 text-white shadow-premium transition hover:bg-brand-600 dark:bg-white dark:text-slate-950 dark:hover:bg-brand-100"
-        aria-label={open ? "Close NovaBot chat" : "Open NovaBot chat"}
+        className="group relative ml-auto flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl bg-slate-950 text-white shadow-premium transition hover:bg-brand-600 dark:bg-white dark:text-slate-950 dark:hover:bg-brand-500 dark:hover:text-white"
+        aria-label={open ? "Close NovaBot assistant" : "Open NovaBot assistant"}
       >
-        <span className="absolute -left-36 top-1/2 hidden -translate-y-1/2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700 opacity-0 shadow-lg transition group-hover:opacity-100 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100 sm:block">
+        <span className="pointer-events-none absolute -left-32 top-1/2 hidden -translate-y-1/2 rounded-xl border bg-surface px-3 py-1.5 text-xs font-bold text-slate-800 opacity-0 shadow-soft transition group-hover:opacity-100 dark:text-slate-100 sm:block">
           Ask NovaBot
         </span>
-        <AnimatePresence mode="wait" initial={false}>
-          {open ? (
-            <motion.span key="close" initial={{ rotate: -45, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 45, opacity: 0 }}>
-              <X size={25} />
-            </motion.span>
-          ) : (
-            <motion.span key="chat" initial={{ rotate: 45, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -45, opacity: 0 }}>
-              <MessageCircle size={26} />
-            </motion.span>
-          )}
-        </AnimatePresence>
+        {open ? <X size={22} /> : <MessageCircle size={22} />}
         {!open && (
-          <span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-brand-600 text-white ring-4 ring-mist dark:ring-slate-950">
-            <Sparkles size={13} />
+          <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-brand-600 text-white ring-2 ring-canvas dark:bg-brand-500">
+            <Sparkles size={11} />
           </span>
         )}
       </motion.button>

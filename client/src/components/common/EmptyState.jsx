@@ -1,15 +1,16 @@
 import { ShoppingBag } from "lucide-react";
+import { Link } from "react-router-dom";
 import Button from "./Button";
 
 export default function EmptyState({ title, text, actionLabel = "Explore products", to = "/products" }) {
   return (
-    <div className="glass-panel mx-auto max-w-xl rounded-[2rem] p-10 text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100">
-        <ShoppingBag size={30} />
+    <div className="surface-card mx-auto max-w-xl rounded-2xl p-10 text-center">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300">
+        <ShoppingBag size={26} />
       </div>
-      <h2 className="mt-6 text-2xl font-black">{title}</h2>
-      <p className="mt-3 text-slate-600 dark:text-slate-300">{text}</p>
-      <Button as="a" href={to} className="mt-6">
+      <h2 className="mt-5 text-2xl font-bold text-slate-950 dark:text-white">{title}</h2>
+      <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{text}</p>
+      <Button as={Link} to={to} className="mt-6">
         {actionLabel}
       </Button>
     </div>

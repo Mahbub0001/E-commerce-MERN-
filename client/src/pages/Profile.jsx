@@ -43,7 +43,7 @@ export default function Profile() {
   async function handleSave(event) {
     event.preventDefault();
     if (!form.name.trim() || !form.email.trim()) {
-      setError("Name and email required.");
+      setError("Name and email are required.");
       return;
     }
 
@@ -51,7 +51,10 @@ export default function Profile() {
     setError("");
     setLoading(true);
     try {
-      const { data } = await api.put("/api/auth/profile", { name: form.name, email: form.email });
+      const { data } = await api.put("/api/auth/profile", {
+        name: form.name,
+        email: form.email,
+      });
       const updated = data?.data || data;
       await refreshProfile();
       setForm({ name: updated.name, email: updated.email });
@@ -65,86 +68,137 @@ export default function Profile() {
   }
 
   const summaryCards = [
-    { id: "orders", label: "Orders", value: String(summary.orders), icon: PackageCheck },
-    { id: "spent", label: "Total spent", value: formatCurrency(summary.spent), icon: Shield },
-    { id: "processing", label: "Processing", value: String(summary.processing), icon: User },
+    { id: "orders", label: "Total Orders", value: String(summary.orders), icon: PackageCheck },
+    { id: "spent", label: "Lifetime Spend", value: formatCurrency(summary.spent), icon: Shield },
+    { id: "processing", label: "Active Processing", value: String(summary.processing), icon: User },
   ];
 
   return (
     <PageTransition>
-      <section className="relative overflow-hidden py-12">
-        <AnimatedAuthBackground />
-        <div className="container-pad relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="glass-panel rounded-[2rem] p-7 sm:p-8">
+      <section className="container-pad py-10 pb-16 sm:py-12">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="surface-card rounded-3xl p-6 sm:p-8">
             {bootLoading ? (
-              <div className="grid place-items-center py-20"><Loader2 className="animate-spin" /></div>
+              <div className="grid place-items-center py-20">
+                <Loader2 className="animate-spin text-brand-600" size={26} />
+              </div>
             ) : (
               <>
-                <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-5 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="grid h-16 w-16 place-items-center rounded-3xl bg-brand-600 text-white shadow-premium"><User size={28} /></div>
-                    <div>
-                      <h1 className="text-3xl font-black">{user?.name || form.name}</h1>
-                      <p className="mt-1 text-slate-600 dark:text-slate-300">{user?.email || form.email}</p>
-                      <p className="mt-2 inline-flex rounded-full bg-brand-100 px-3 py-1 text-xs font-black uppercase text-brand-700 dark:bg-brand-500/20 dark:text-brand-100">{user?.role || "user"}</p>
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-slate-950 text-white dark:bg-white dark:text-slate-950">
+                      <User size={24} />
+                    </div>
+                    <div className="min-w-0">
+                      <h1 className="truncate font-display text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">
+                        {user?.name || form.name}
+                      </h1>
+                      <p className="truncate text-sm text-slate-600 dark:text-slate-400">
+                        {user?.email || form.email}
+                      </p>
+                      <span className="mt-2 inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold uppercase text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                        {user?.role || "member"}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex gap-2">
-                    <Button variant="secondary" onClick={() => setIsEditing((prev) => !prev)}><Edit3 size={16} /> {isEditing ? "Cancel" : "Edit profile"}</Button>
-                    <Button variant="ghost" className="border border-rose-300 text-rose-600 hover:bg-rose-50" onClick={logout}><LogOut size={16} /> Logout</Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="secondary" onClick={() => setIsEditing((prev) => !prev)}>
+                      <Edit3 size={15} /> {isEditing ? "Cancel" : "Edit profile"}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="border border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                      onClick={logout}
+                    >
+                      <LogOut size={15} /> Sign out
+                    </Button>
                   </div>
                 </div>
 
-                {error && <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-700">{error}</p>}
+                {error && (
+                  <p
+                    role="alert"
+                    className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"
+                  >
+                    {error}
+                  </p>
+                )}
 
-                <form onSubmit={handleSave} className="mt-8 grid gap-4">
-                  <label className="grid gap-2">
-                    <span className="text-sm font-semibold">Name</span>
-                    <div className="flex items-center rounded-2xl border bg-white/80 px-3 py-3 dark:border-white/10 dark:bg-slate-950/70">
-                      <User size={16} className="text-slate-500" />
-                      <input disabled={!isEditing} className="ml-2 w-full bg-transparent outline-none disabled:cursor-not-allowed disabled:opacity-70" value={form.name} onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))} />
+                <form onSubmit={handleSave} className="mt-6 grid gap-4">
+                  <div>
+                    <label htmlFor="profile-name" className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Full Name
+                    </label>
+                    <div className="flex h-12 items-center rounded-xl border bg-canvas px-3.5 focus-within:border-brand-500">
+                      <User size={16} className="text-slate-400" />
+                      <input
+                        id="profile-name"
+                        disabled={!isEditing}
+                        className="ml-2.5 w-full bg-transparent text-sm text-slate-950 outline-none disabled:cursor-not-allowed disabled:opacity-65 dark:text-white"
+                        value={form.name}
+                        onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                      />
                     </div>
-                  </label>
-                  <label className="grid gap-2">
-                    <span className="text-sm font-semibold">Email</span>
-                    <div className="flex items-center rounded-2xl border bg-white/80 px-3 py-3 dark:border-white/10 dark:bg-slate-950/70">
-                      <Mail size={16} className="text-slate-500" />
-                      <input disabled={!isEditing} className="ml-2 w-full bg-transparent outline-none disabled:cursor-not-allowed disabled:opacity-70" value={form.email} onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label htmlFor="profile-email" className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Email Address
+                    </label>
+                    <div className="flex h-12 items-center rounded-xl border bg-canvas px-3.5 focus-within:border-brand-500">
+                      <Mail size={16} className="text-slate-400" />
+                      <input
+                        id="profile-email"
+                        type="email"
+                        disabled={!isEditing}
+                        className="ml-2.5 w-full bg-transparent text-sm text-slate-950 outline-none disabled:cursor-not-allowed disabled:opacity-65 dark:text-white"
+                        value={form.email}
+                        onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+                      />
                     </div>
-                  </label>
-                  {isEditing && <Button type="submit" className="mt-2 w-full justify-center" disabled={loading}>{loading ? <Loader2 size={18} className="animate-spin" /> : "Save changes"}</Button>}
-                  {saved && <p className="text-sm font-bold text-emerald-600">Profile updated successfully.</p>}
+                  </div>
+                  {isEditing && (
+                    <Button type="submit" className="mt-2 min-h-12 w-full justify-center" disabled={loading}>
+                      {loading ? <Loader2 size={18} className="animate-spin" /> : "Save changes"}
+                    </Button>
+                  )}
+                  {saved && (
+                    <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                      Profile updated successfully.
+                    </p>
+                  )}
                 </form>
               </>
             )}
           </div>
 
-          <aside className="glass-panel h-fit rounded-[2rem] p-6 lg:sticky lg:top-24">
-            <h2 className="text-2xl font-black">Order summary</h2>
+          <aside className="surface-card h-fit rounded-3xl p-6 lg:sticky lg:top-24">
+            <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+              Account Activity
+            </h2>
             <div className="mt-5 grid gap-3">
               {summaryCards.map((card) => {
                 const Icon = card.icon;
                 return (
-                  <article key={card.id} className="rounded-2xl border border-white/40 bg-white/60 p-4 dark:border-white/10 dark:bg-slate-900/55">
-                    <div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{card.label}</p><Icon size={16} className="text-brand-500" /></div>
-                    <p className="mt-2 text-2xl font-black">{card.value}</p>
+                  <article key={card.id} className="rounded-2xl border bg-canvas p-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        {card.label}
+                      </p>
+                      <Icon size={16} className="text-brand-600 dark:text-brand-300" />
+                    </div>
+                    <p className="mt-2 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
+                      {card.value}
+                    </p>
                   </article>
                 );
               })}
             </div>
-            <Button as={Link} to="/orders" className="mt-5 w-full justify-center"><PackageCheck size={16} /> View orders</Button>
+            <Button as={Link} to="/orders" className="mt-5 min-h-11 w-full justify-center">
+              <PackageCheck size={16} /> View Order History
+            </Button>
           </aside>
         </div>
       </section>
     </PageTransition>
-  );
-}
-
-function AnimatedAuthBackground() {
-  return (
-    <>
-      <div className="pointer-events-none absolute -left-16 top-16 h-60 w-60 animate-pulse rounded-full bg-brand-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-8 bottom-12 h-72 w-72 animate-pulse rounded-full bg-fuchsia-500/15 blur-3xl [animation-delay:450ms]" />
-    </>
   );
 }
